@@ -329,35 +329,41 @@
 
 \begin{frame}{Strict-Sense OFDM}
   \slidelabel{3:strict}
+  Subcarrier $k$, symbol $m$: $\;x_{k,m}(t) = g(t - m T_\mathrm{s})\, \ee^{\jj 2\pi f_k t}$ with rectangular pulse $g(t)$
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.46\textwidth}
-      Orthogonality in time $\rightarrow$ rectangular windows
-      \[
-        g_\mathrm{rect}(t) =
-        \begin{cases}
-          1, & 0 \le t \le T_\mathrm{s} \\
-          0, & \text{else}
-        \end{cases}
-      \]
-      Orthogonality in frequency $\rightarrow$ Nyquist criterion
-      \[
-        |G_\mathrm{rect}(f)|^2 = \frac{T_\mathrm{s}^2 \sin^2(\pi f T_\mathrm{s})}{(\pi f T_\mathrm{s})^2}
-      \]
-      \begin{block}{Subcarrier Spacing}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Orthogonality in Time ($m \neq m'$)}
         \[
-          f_{k+1} - f_k = \Delta_f = \frac{1}{T_\mathrm{s}}
+          g(t) =
+          \begin{cases}
+            1, & 0 \le t < T_\mathrm{s} \\
+            0, & \text{else}
+          \end{cases}
         \]
+        \centering
+        \input{images/section-3/ofdm-rect-windows}
+        \raggedright
+        \begin{align*}
+          g(t - m T_\mathrm{s})\, g(t - m' T_\mathrm{s}) &= 0 \\
+          \Rightarrow\; \left\langle x_{k,m}, x_{k',m'} \right\rangle &= 0
+        \end{align*}
+        Windows do not overlap, for any $f_k$, $f_{k'}$
       \end{block}
     \end{column}
-    \begin{column}{0.50\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{images/section-3/ofdm-subcarriers.pdf}
-
-      \vspace{0.3em}
-      \begin{itemize}
-        \item Each subcarrier peaks where all others have a zero
-        \item Spectra overlap, yet the subcarriers do not interfere
-      \end{itemize}
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Orthogonality in Frequency ($m = m'$, $k \neq k'$)}
+        \[
+          X_k(f) = T_\mathrm{s}\, \mathrm{si}\big(\pi (f - f_k) T_\mathrm{s}\big)\, \ee^{-\jj \pi (f - f_k) T_\mathrm{s}}
+        \]
+        \centering
+        \includegraphics[width=0.62\linewidth]{images/section-3/ofdm-subcarrier-zeros.pdf}
+        \raggedright
+        \begin{align*}
+          \left|\left\langle x_{k,m}, x_{k',m} \right\rangle\right| &= \left|X_{k'}(f_k)\right| \\
+          &= 0 \;\Leftrightarrow\; f_k - f_{k'} = \tfrac{n}{T_\mathrm{s}},\ n \neq 0
+        \end{align*}
+        Each carrier sits on the zeros of all others (\cref{1:fourier-2}): $\Delta_f = 1/T_\mathrm{s}$
+      \end{block}
     \end{column}
   \end{columns}
 \end{frame}
@@ -380,61 +386,70 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{OFDM FFT Implementation I}
-  \slidelabel{3:fft-1}
-  The rectangular pulse leads to a particularly efficient implementation. First symbol, $m = 0$:
-  \[
-    x(t) = \sum_k s_{k,0}\, \ee^{\jj 2\pi k \Delta_f t}\, \mathrm{rect}\left(\frac{t}{T_\mathrm{s}} - \frac{1}{2}\right)
-  \]
+
+\begin{frame}{OFDM in the Analog and Digital Domain}
+  \slidelabel{3:ad-overview}
+  \centering
+  \resizebox{0.88\linewidth}{!}{\input{images/section-3/ofdm-ad-chain}}
+
+  \raggedright
+  \vspace{0.3em}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.30\textwidth}
-      \centering
-      \input{images/section-3/ofdm-rect-sampling}
+    \begin{column}{0.48\textwidth}
+      \alert{Analog view (so far):} continuous time $t$, oscillators, pulses $g(t)$, \glspl{acro:mf}, i.e., the signal on the air
     \end{column}
-    \begin{column}{0.66\textwidth}
-      Sample $K$ times per symbol, $\Delta_t = T_\mathrm{s}/K$, with $\Delta_f = 1/T_\mathrm{s}$:
+    \begin{column}{0.48\textwidth}
+      \alert{Digital view (implementation):} discrete time $n$, one \gls{acro:ifft} and one \gls{acro:fft}, with \gls{acro:dac} and \gls{acro:adc} as the border
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{OFDM FFT Implementation: Same Signal, Two Views}
+  \slidelabel{3:ad-tx}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      One symbol, rectangular pulse, $0 \le t < T_\mathrm{s}$:
       \[
-        x[n] = x(n\Delta_t) = \sum_{k=0}^{K-1} s_{k,0}\, \ee^{\jj 2\pi \frac{k}{T_\mathrm{s}} n \frac{T_\mathrm{s}}{K}}
-        = \sum_{k=0}^{K-1} s_{k,0}\, \ee^{\jj 2\pi \frac{k n}{K}}
+        x(t) = \sum_{k} s_{k}\, \ee^{\jj 2\pi k \Delta_f t}, \quad \Delta_f = \frac{1}{T_\mathrm{s}}
       \]
+      $N$ samples per symbol, $\Delta_t = T_\mathrm{s}/N$:
+      \[
+        x[n] = x(n\Delta_t) = \sum_{k=0}^{N-1} s_{k}\, \ee^{\jj 2\pi \frac{k n}{N}}
+      \]
+      \begin{itemize}
+        \item Transmitter: $N$-point \gls{acro:idft} (\cref{1:dft-1}) $\rightarrow$ \gls{acro:ifft}
+        \item Receiver: \gls{acro:mf} bank sampled at $m T_\mathrm{s}$ $\rightarrow$ \gls{acro:fft}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-ad-samples.pdf}
+
+      {\footnotesize Top: $N = 8$ subcarriers. Bottom: their sum $x(t)$ and the \gls{acro:ifft} output $x[n]$.}
     \end{column}
   \end{columns}
   \begin{alertblock}{Key Insight}
-    This is the \gls{acro:idft} kernel (\cref{1:dft-1}): the transmitter is a $K$-point \gls{acro:ifft} of the symbols $s_{k,m}$, the receiver an \gls{acro:fft}.
+    The \gls{acro:ifft} outputs are exact samples of the analog \gls{acro:ofdm} symbol.
   \end{alertblock}
 \end{frame}
 
-\begin{frame}{OFDM FFT Implementation II}
-  \slidelabel{3:fft-2}
-  \centering
-  \resizebox{0.95\linewidth}{!}{\input{images/section-3/ofdm-fft-chain}}
-
-  \raggedright
-  \vspace{0.6em}
-  \begin{itemize}
-    \item Banks of oscillators and filters are replaced by one \gls{acro:ifft} and one \gls{acro:fft}
-    \item Orthogonality of the system defined so far is guaranteed only for a frequency-flat channel
-    \item Sampling with $\Delta_t = T_\mathrm{s}/K$ introduces aliasing: the spectrum of $x(t)$ is a sum of sinc functions and therefore not band-limited (\cref{3:psd})
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{OFDM FFT Implementation III}
-  \slidelabel{3:fft-3}
+\begin{frame}{OFDM FFT Implementation: From Samples to Waveform}
+  \slidelabel{3:ad-dac}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.54\textwidth}
       \centering
-      \input{images/section-3/ofdm-fft-zeros}
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-ad-dac-spectrum.pdf}
     \end{column}
-    \begin{column}{0.50\textwidth}
-      Mitigating Aliasing
+    \begin{column}{0.42\textwidth}
       \begin{itemize}
-        \item Choose $N_\mathrm{FFT} > K$
-        \item The extra subcarriers at the band edges are not modulated (zeros)
-        \item They act as guard bands, so the analog filters after the \gls{acro:dac} can be simple
+        \item Spectrum of $x[n]$ repeats with $f_\mathrm{s} = N \Delta_f$ (\cref{1:fourier-4})
+        \item Low-pass after the \gls{acro:dac} keeps $|f| < f_\mathrm{s}/2$
+        \item Upper half of the \gls{acro:ifft} inputs: negative frequencies
+        \item Real filters need a transition band $\rightarrow$ $N > K$, unused subcarriers are zero
         \item The receiver is symmetric
       \end{itemize}
       \begin{block}{Example: \gls{acro:dab}~\cite{etsi-en300401}}
-        $N_\mathrm{FFT} = 2048$, $K = 1536$
+        $N = 2048$, $K = 1536$
       \end{block}
     \end{column}
   \end{columns}
@@ -499,6 +514,34 @@
       \end{block}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Lowering the PAPR: DFT-Spread OFDM}
+  \slidelabel{3:dfts-ofdm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Single carrier (e.g., \gls{acro:gsm}, \gls{acro:umts}): symbols sent one after another, each instant set by one symbol $\rightarrow$ envelope follows the constellation, low \gls{acro:papr}
+        \item \Gls{acro:ofdm}: each symbol on its own subcarrier for the whole \gls{acro:ofdm} symbol, every time sample sums all $K$ symbols $\rightarrow$ peaks when they add in phase, high \gls{acro:papr}
+      \end{itemize}
+      \begin{block}{Idea: Put the Symbols Back into Time}
+        A \gls{acro:dft} before the \gls{acro:ifft} cancels it:
+        \[
+          \mathrm{IDFT}\big\{\mathrm{DFT}\{d\}\big\} = d
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-papr-envelope.pdf}
+
+      {\footnotesize Same QPSK symbols, $M = 16$ of $N = 64$ subcarriers}
+
+      \vspace{0.6em}
+      \resizebox{0.9\linewidth}{!}{\input{images/section-3/ofdm-dfts-chain}}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
 \end{frame}
 
 \begin{frame}{Limits to Reducing ISI: Frequency Synchronization}
@@ -668,38 +711,8 @@
       Further Options
       \begin{itemize}
         \item Improve the \gls{acro:snr} by distributing power over the subcarriers $\rightarrow$ water-filling
-        \item Adapt to the channel with different modulation schemes on different subcarriers
+        \item Link adaptation as in \gls{acro:hsdpa} (\cref{2:hspa}), now also over frequency: different modulation schemes on different subcarriers
       \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Guard Interval for Single-Frequency Networks}
-  \slidelabel{3:sfn}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.50\textwidth}
-      \begin{itemize}
-        \item Several transmitters send the same signal, time and frequency synchronized
-        \item Guard interval or \gls{acro:cp} also handles the \gls{acro:isi} from different antennas
-      \end{itemize}
-      \[
-        h_\mathrm{eff}(t) = h_1(t) + h_2(t) + h_3(t)
-      \]
-      \begin{block}{Example: \gls{acro:dab} Transmission Mode I~\cite{etsi-en300401}}
-        $T = \qty{1}{\milli\second}$, $\Delta = \qty{246}{\micro\second}$, $K = 1536$\\
-        $B = K \cdot \Delta_f \approx \qty{1.5}{\mega\hertz}$
-      \end{block}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \centering
-      \input{images/section-3/ofdm-sfn}
-
-      \vspace{0.6em}
-      \raggedright
-      Maximum path difference between first and last arrival without \gls{acro:isi}:
-      \[
-        \Delta_l = \Delta \cdot c \approx \qty{74}{\kilo\meter}
-      \]
     \end{column}
   \end{columns}
 \end{frame}
@@ -768,6 +781,174 @@
 \end{frame}
 
 
+\subsectionFrame{The OFDM Receiver in Practice}
+
+\begin{frame}{What the Equalizer Needs}
+  \slidelabel{3:rx-practice}
+  \centering
+  \resizebox{0.8\linewidth}{!}{\input{images/section-3/ofdm-rx-practice}}
+
+  \raggedright
+  \vspace{0.4em}
+  So far assumed known (\cref{3:cp-4}):
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Symbol Start}
+        Where to place the \gls{acro:fft} window
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Carrier Frequency}
+        Oscillators of transmitter and receiver differ (\cref{3:doppler})
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Channel}
+        Coefficients $\hat{H}_{k,m}$ for the single-tap equalizer
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Timing Synchronization}
+  \slidelabel{3:sync-time}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-3/ofdm-cp-timing}}
+
+      \raggedright
+      \vspace{0.3em}
+      Tolerance of the \gls{acro:cp}
+      \begin{itemize}
+        \item Any window start in the \gls{acro:isi}-free part of the \gls{acro:cp} works
+        \item Starting $\theta$ samples early only adds a phase ramp $\ee^{-\jj 2\pi k \theta / N}$, absorbed by the channel estimate
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=0.95\linewidth]{images/section-3/ofdm-sync-cp-corr.pdf}
+
+      \raggedright
+      Estimation~\cite{vandebeek-sync}
+      \begin{itemize}
+        \item \Gls{acro:cp} is a copy of the symbol end (orange)
+        \item Correlate over $N_\mathrm{CP}$ samples: $\gamma[d] = \sum_{n} y[n]\, y^*[n+N]$
+        \item $|\gamma[d]|$ peaks at each symbol start
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Frequency Synchronization}
+  \slidelabel{3:sync-freq}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \Gls{acro:cfo} in multiples of the subcarrier spacing
+      \[
+        \varepsilon = \frac{f_\mathrm{c,Rx} - f_\mathrm{c,Tx}}{\Delta_f},
+        \qquad
+        y[n] \rightarrow y[n]\, \ee^{\jj 2\pi \varepsilon n / N}
+      \]
+      Effects after the \gls{acro:fft}
+      \begin{itemize}
+        \item Integer part: all subcarriers shifted by whole bins
+        \item Fractional part: common phase rotation and \gls{acro:ici}, the sampling points leave the zeros of the neighbors (\cref{3:strict})
+      \end{itemize}
+      \begin{block}{Example: IEEE 802.11a}
+        $\pm\qty{20}{ppm}$ per device $\rightarrow$ up to \qty{40}{ppm} between Tx and Rx\\
+        At \qty{5.8}{\giga\hertz}: $\approx \qty{232}{\kilo\hertz} \approx 0.74\,\Delta_f$
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      Estimation
+      \begin{itemize}
+        \item In the \gls{acro:cp}, the same samples are received $N$ samples apart:
+          \[
+            y[n]\, y^*[n+N] = |x[n]|^2\, \ee^{-\jj 2\pi \varepsilon}
+          \]
+        \item Phase of $\gamma[d]$ at the peak gives the fractional part, $|\varepsilon| < 1/2$
+        \item Integer part from known preambles or pilots~\cite{schmidl-sync}
+      \end{itemize}
+      Correction
+      \begin{itemize}
+        \item Multiply by $\ee^{-\jj 2\pi \hat{\varepsilon} n / N}$ before the \gls{acro:fft}
+        \item 802.11a: short training field for coarse, long training field for fine estimation~\cite{ieee-80211a}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Channel Estimation with Pilots}
+  \slidelabel{3:pilots}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \input{images/section-3/ofdm-pilots}
+
+      {\footnotesize Scattered pilots as in DVB-T~\cite{etsi-en300744}: every 12th subcarrier, shifted by 3 per symbol}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      Principle
+      \begin{itemize}
+        \item Pilots: known symbols $p_{k,m}$ on selected resource elements
+        \item At a pilot: $\hat{H}_{k,m} = \tilde{s}_{k,m} / p_{k,m}$
+        \item Between pilots: interpolation in frequency and time
+      \end{itemize}
+      \vspace{0.4em}
+      Pilot Density
+      \begin{itemize}
+        \item Pilots must be denser than the channel changes
+        \item In frequency: delay spread (\cref{3:freq-3})
+        \item In time: Doppler (\cref{3:doppler})
+        \item Every pilot costs a data symbol
+      \end{itemize}
+      \begin{block}{Outlook}
+        Pilot design and estimation methods in detail: 5G part.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsectionFrame{From OFDM to OFDMA}
+
+\begin{frame}{OFDMA: Multiple Access with OFDM}
+  \slidelabel{3:ofdma}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \input{images/section-3/ofdm-ofdma-grid}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      From \gls{acro:ofdm} to \gls{acro:ofdma}
+      \begin{itemize}
+        \item \Gls{acro:ofdm}: one link uses all subcarriers
+        \item \Gls{acro:ofdma}: users share the time-frequency grid (\cref{3:ofdm})
+        \item Combines \gls{acro:fdma} (\cref{2:fdma}) and \gls{acro:tdma} (\cref{2:tdma}) on one grid
+      \end{itemize}
+      Downlink
+      \begin{itemize}
+        \item Base station sends one \gls{acro:ofdm} signal
+        \item Each terminal takes one \gls{acro:fft} and keeps its own subcarriers
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Compared to \gls{acro:fdma}}
+        No guard bands between users: orthogonality keeps neighboring subcarriers apart
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Used in}
+        \gls{acro:lte} downlink, 5G \gls{acro:nr}, IEEE 802.11ax (Wi-Fi 6)
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
 \subsectionFrame{Summary}
 
 \begin{frame}{Summary: OFDM}
@@ -779,6 +960,7 @@
         \item Data with symbol rate $R_\mathrm{s}$ is parallelized into $K$ streams with $R_\mathrm{s}/K$
         \item Orthogonality by choice of pulse shape and subcarrier spacing, e.g., rectangle of length $T_\mathrm{s}$ and $\Delta_f = 1/T_\mathrm{s}$
         \item Efficient implementation with \gls{acro:ifft} and \gls{acro:fft}
+        \item \Gls{acro:ifft} outputs are exact samples of the analog \gls{acro:ofdm} symbol, \gls{acro:dac} and \gls{acro:adc} form the border
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -788,6 +970,8 @@
         \item Practical limitations (\gls{acro:papr}, Doppler) prevent this
         \item \Gls{acro:isi} is avoided with a guard interval
         \item Orthogonality in frequency (no \gls{acro:ici}) is kept with a \gls{acro:cp}
+        \item Receiver needs timing, frequency and channel estimates, obtained from \gls{acro:cp}, preambles and pilots
+        \item \Gls{acro:ofdma} shares the grid among users, \gls{acro:dftsofdm} lowers the uplink \gls{acro:papr}
       \end{itemize}
     \end{column}
   \end{columns}
@@ -803,6 +987,7 @@
           \item Efficient implementation with the \gls{acro:fft}
           \item No \gls{acro:isi} and no \gls{acro:ici}
           \item Simple single-tap equalization per subcarrier
+          \item Flexible multiple access in time and frequency (\gls{acro:ofdma})
         \end{itemize}
       \end{block}
     \end{column}
@@ -817,4 +1002,7 @@
       \end{alertblock}
     \end{column}
   \end{columns}
+  \begin{block}{Next: 4G \gls{acro:lte}}
+    \Gls{acro:ofdma} in the downlink, \gls{acro:scfdma} in the uplink.
+  \end{block}
 \end{frame}

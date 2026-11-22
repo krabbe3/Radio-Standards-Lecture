@@ -103,5 +103,5 @@ The `scripts/` directory contains interactive Python demonstrations, grouped by 
 
 ### `scripts/section-3/` (OFDM)
 
-- `ofdm_figures.py` - Generates the OFDM figures for the slides: multipath channel, ISI on short and long symbols, frequency interpretation, multicarrier split, subcarrier spectra, and OFDM PSD
+- `ofdm_figures.py` - Generates the OFDM figures for the slides: multipath channel, ISI on short and long symbols, frequency interpretation, multicarrier split, subcarrier spectra, OFDM PSD, the analog/digital view (IFFT samples on the continuous symbol, DAC spectrum), subcarrier zero crossings, CP-based synchronization, and the time-domain power of OFDM vs. DFT-spread OFDM
 

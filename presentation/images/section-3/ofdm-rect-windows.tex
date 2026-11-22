@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=latex, thick]
+    % Consecutive rectangular windows g(t - m T_s): no overlap between symbols
+    \def\W{1.15}
+    \foreach \m/\c in {0/green!50!black, 1/cyan!80!black, 2/red} {
+        \draw[\c] ({\m*\W},0) rectangle ({(\m+1)*\W},0.55);
+        \node[font=\tiny, \c] at ({(\m+0.5)*\W},0.75) {$m = \m$};
+    }
+    \draw[->] (0,0) -- ({3*\W+0.4},0) node[below, font=\scriptsize] {$t$};
+    \draw[->] (0,0) -- (0,1.0) node[left, font=\scriptsize] {$g(t - m T_\mathrm{s})$};
+    \foreach \m/\l in {0/0, 1/T_\mathrm{s}, 2/2T_\mathrm{s}, 3/3T_\mathrm{s}} {
+        \node[font=\tiny, below] at ({\m*\W},0) {$\l$};
+    }
+\end{tikzpicture}

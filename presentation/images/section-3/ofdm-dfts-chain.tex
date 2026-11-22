@@ -1,0 +1,29 @@
+\begin{tikzpicture}[
+    >=latex,
+    tall/.style={draw, fill=gray!30, minimum width=0.7cm, minimum height=2.0cm, font=\scriptsize},
+    fft/.style={draw, fill=teal!30, minimum width=0.85cm, minimum height=2.0cm, font=\scriptsize, align=center},
+    box/.style={draw, fill=cyan!25, minimum width=0.9cm, minimum height=0.8cm, font=\scriptsize, align=center},
+]
+    % DFT-spread OFDM transmitter: M-point DFT before the N-point IFFT
+    \node[tall] (sp) at (0,0) {S/P};
+    \node[fft, fill=orange!35] (dft) at (1.1,0) {$M$-pt\\DFT};
+    \node[draw, fill=gray!15, minimum width=0.9cm, minimum height=2.6cm, font=\tiny, align=center] (map) at (2.35,0) {sub-\\carrier\\mapping};
+    \node[fft, minimum height=2.6cm] (ifft) at (3.6,0) {$N$-pt\\IFFT};
+    \node[tall] (ps) at (4.75,0) {P/S};
+    \node[box] (cp) at (5.9,0) {CP};
+    \foreach \a/\b in {sp/dft, dft/map} {
+        \foreach \y in {-0.6,-0.3,0,0.3,0.6} {
+            \draw (\a.east |- 0,\y) -- (\b.west |- 0,\y);
+        }
+    }
+    \foreach \y in {-1.05,-0.75,-0.45,-0.15,0.15,0.45,0.75,1.05} {
+        \draw (map.east |- 0,\y) -- (ifft.west |- 0,\y);
+    }
+    \foreach \y in {-0.75,-0.45,-0.15,0.15,0.45,0.75} {
+        \draw (ifft.east |- 0,\y) -- (ps.west |- 0,\y);
+    }
+    \node[font=\tiny, anchor=south] at (2.35,1.35) {zeros elsewhere};
+    \draw[<-] (sp.west) -- ++(-0.6,0) node[left, font=\scriptsize] {$d_m$};
+    \draw (ps) -- (cp);
+    \draw[->] (cp) -- ++(0.9,0);
+\end{tikzpicture}

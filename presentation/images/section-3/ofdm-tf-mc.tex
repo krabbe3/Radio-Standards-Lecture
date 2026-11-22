@@ -2,11 +2,11 @@
     % Single carrier with rate R_s (top) vs. K = 4 parallel carriers with R_s / K (bottom)
     \foreach \i in {0,...,11} {
         \pgfmathsetmacro{\shade}{mod(\i,2)==0 ? 25 : 10}
-        \draw[thick, fill=gray!\shade] ({0.3*\i},2.0) rectangle ({0.3*\i+0.3},3.2);
+        \draw[thick, fill=gray!\shade] ({0.3*\i},2.4) rectangle ({0.3*\i+0.3},3.6);
     }
-    \draw[->, thick] (0,1.8) -- (3.9,1.8) node[below, font=\scriptsize] {$t$};
-    \draw[->, thick] (0,1.8) -- (0,3.4) node[left, font=\scriptsize] {$f$};
-    \node[font=\scriptsize, anchor=north west] at (0,1.8) {$T_\mathrm{s}$};
+    \draw[->, thick] (0,2.2) -- (3.9,2.2) node[below, font=\scriptsize] {$t$};
+    \draw[->, thick] (0,2.2) -- (0,3.8) node[left, font=\scriptsize] {$f$};
+    \node[font=\scriptsize, anchor=north] at (0.15,2.2) {$T_\mathrm{s}$};
     \foreach \k in {0,...,3} {
         \foreach \i in {0,1,2} {
             \pgfmathsetmacro{\shade}{mod(\i+\k,2)==0 ? 25 : 10}

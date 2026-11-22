@@ -140,8 +140,8 @@
 \begin{frame}{Fourier Transformation IV}
   \slidelabel{1:fourier-4}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.58\textwidth}
-      Essential Fourier Properties\\
+    \begin{column}{\textwidth}
+      Essential Fourier Properties
       \begin{itemize}
         \item Time Shifting (e.g. Propagation Delay)
           \begin{itemize}
@@ -158,12 +158,11 @@
             \item $x(t) * h(t) \tf X(f) \cdot H(f)$
             \item Simplifies channel equalization from deconvolution to division
           \end{itemize}
-        \item Sampling / Periodicity Duality
-          \begin{itemize}
-            \item Periodicity t/f $\Longleftrightarrow$ Sampling f/t
-            \item \rlap{$\underbrace{x_\mathrm{s}(t) = x(t) \cdot \sum_{n=-\infty}^{\infty} \delta(t - n T_\mathrm{s})}_{\text{Sampling in Time}} \quad\circ\!\!-\!\!\bullet\quad \underbrace{X_\mathrm{s}(f) = \frac{1}{T_\mathrm{s}} \sum_{k=-\infty}^{\infty} X\!\left(f - \frac{k}{T_\mathrm{s}}\right)}_{\text{Periodification in Frequency}}$}
-          \end{itemize}
+        \item Sampling / Periodicity Duality: periodicity in t/f $\Longleftrightarrow$ sampling in f/t
       \end{itemize}
+      \[
+        \underbrace{x_\mathrm{s}(t) = x(t) \cdot \sum_{n=-\infty}^{\infty} \delta(t - n T_\mathrm{s})}_{\text{Sampling in Time}} \quad\circ\!\!-\!\!\bullet\quad \underbrace{X_\mathrm{s}(f) = \frac{1}{T_\mathrm{s}} \sum_{k=-\infty}^{\infty} X\!\left(f - \frac{k}{T_\mathrm{s}}\right)}_{\text{Periodification in Frequency}}
+      \]
     \end{column}
 
     %\begin{column}{0.38\textwidth}
@@ -370,7 +369,6 @@
           \end{equation*}
         \item \Gls{acro:idft} matrix is conjugate transpose $\mathbf{F}_N^\mathrm{H}$ scaled by~$1/N$
       \end{itemize}
-      \vspace{0.4em}
     \end{column}
     \begin{column}{0.40\textwidth}
       \begin{block}{The \gls{acro:dft} Matrix $\mathbf{F}_N$}
@@ -554,7 +552,7 @@
 \begin{frame}{Radio Spectrum Allocation USA}
   \slidelabel{1:spectrum-usa}
   \begin{figure}
-    \includegraphics[width=0.7\linewidth]{images/section-1/radio-spectrum-usa.jpg}
+    \includegraphics[width=0.62\linewidth]{images/section-1/radio-spectrum-usa.jpg}
     \caption{Radio Spectrum Allocation USA~\cite{radio-spectrum-usa}}
   \end{figure}
 \end{frame}
@@ -802,7 +800,7 @@
 \begin{frame}{Standardization Process III}
   \slidelabel{1:process-3}
   \begin{figure}
-    \includegraphics[width=1.0\linewidth]{images/section-1/3gpp-process.jpg}
+    \includegraphics[width=0.92\linewidth]{images/section-1/3gpp-process.jpg}
     \caption{Standardization Process in \gls{acro:3gpp} (simplified)~\cite{gemini-imagen}}
   \end{figure}
 \end{frame}

@@ -583,9 +583,9 @@
     \midrule
     Frequency correction & \acrshort{acro:fcch} & DL, C0, slot 0 & Fixed: 5 per 51 frames ($\approx$ every \qty{46}{\milli\second}) \\
     Synchronization & \acrshort{acro:sch} & DL, C0, slot 0 & Fixed: frame after each \acrshort{acro:fcch} \\
-    Normal & \acrshort{acro:tch}, \acrshort{acro:sacch}, \acrshort{acro:bcch}, \acrshort{acro:ccch}, \ldots & DL and UL & Fixed position in 26- or 51-multiframe \\
+    Normal & \acrshort{acro:tch}, \acrshort{acro:sacch}, \acrshort{acro:bcch}, \acrshort{acro:ccch}, \ldots & DL and UL & Fixed in 26- or 51-multiframe \\
     Access & \acrshort{acro:rach}, handover access & UL & Event-driven, randomized repetition \\
-    Dummy & none & DL, C0 & Whenever a C0 slot has nothing else to send \\
+    Dummy & none & DL, C0 & Fills otherwise idle C0 slots \\
     \bottomrule
   \end{tabular}
 
@@ -1126,11 +1126,11 @@
         \begin{itemize}
           \item TS: specification (normative), TR: report (studies)
           \item ss: series, e.g., 25 \gls{acro:umts} radio, 36 \gls{acro:lte} radio, 38 \gls{acro:nr} radio, 45 \gls{acro:gsm} radio
-          \item nnn: document within the series, e.g., 25.2xx physical layer (25.211 physical channels), 25.3xx protocols; 8xx/9xx: technical reports
+          \item nnn: document, e.g., 25.2xx physical layer, 25.3xx protocols; 8xx/9xx: reports
           \item x: release (from Rel-4 on), y: technical, z: editorial changes
         \end{itemize}
       \end{block}
-      \alert{Remark:} Our \gls{acro:gsm} reference TS 45.001 V18.0.0 belongs to Release 18
+      \alert{Remark:} TS 45.001 V18.0.0 belongs to Release 18
     \end{column}
   \end{columns}
 \end{frame}
@@ -1464,7 +1464,7 @@
       \footnotesize
       \begin{tabular}{llr}
         \toprule
-        \textbf{System} & \textbf{Release} & \textbf{Peak downlink}~\cite{dahlman-3g} \\
+        \textbf{System} & \textbf{Rel.} & \textbf{Peak DL}~\cite{dahlman-3g} \\
         \midrule
         \acrshort{acro:wcdma} & Rel-99 & \qty{0.384}{\mega\bit\per\second} \\
         \acrshort{acro:hsdpa} & Rel-5 & \qty{14.4}{\mega\bit\per\second} \\
@@ -1496,7 +1496,7 @@
       \vspace{0.4em}
       Rollout
       \begin{itemize}
-        \item 2000: German spectrum auction, six licenses for about 50 billion euros, two licensees later gave up~\cite{grimm-umts-auction,teltarif-umts-2004}
+        \item 2000: German spectrum auction, six licenses for about 50 billion euros, two licensees later gave up~\cite{grimm-umts-auction,tagesspiegel-mobilcom-2003}
         \item 2001: first commercial \gls{acro:wcdma} network (NTT DoCoMo, Japan)~\cite{holma-wcdma}
         \item 2004: commercial \gls{acro:umts} launch in Germany~\cite{macwelt-vodafone-umts}
         \item 2021: 3G switched off in Germany, while 2G remains as fallback for voice and machines~\cite{bundestag-3g}

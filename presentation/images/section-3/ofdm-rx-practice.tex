@@ -1,0 +1,38 @@
+\begin{tikzpicture}[
+    >=latex,
+    tall/.style={draw, fill=gray!30, minimum width=0.7cm, minimum height=2.0cm, font=\scriptsize},
+    fft/.style={draw, fill=teal!30, minimum width=0.8cm, minimum height=2.0cm, font=\scriptsize},
+    box/.style={draw, fill=cyan!25, minimum width=0.9cm, minimum height=0.8cm, font=\scriptsize, align=center},
+    newblk/.style={draw, fill=orange!35, minimum height=0.8cm, font=\scriptsize, align=center},
+    mix/.style={draw, circle, inner sep=0pt, minimum size=0.4cm, path picture={
+        \draw (path picture bounding box.north west) -- (path picture bounding box.south east)
+              (path picture bounding box.south west) -- (path picture bounding box.north east);}},
+]
+    % OFDM receiver with the blocks the equalizer depends on (orange)
+    \node[font=\scriptsize] (in) at (-0.9,0) {$y[n]$};
+    \node[mix] (cfo) at (0.4,0) {};
+    \node[box, font=\tiny] (rcp) at (1.7,0) {remove\\CP};
+    \node[tall] (sp) at (2.9,0) {S/P};
+    \node[fft] (fft) at (3.95,0) {FFT};
+    \node[draw, fill=cyan!40, minimum width=0.6cm, minimum height=2.0cm, font=\scriptsize] (eq) at (5.0,0) {\rotatebox{90}{equalizer}};
+    \node[tall] (ps) at (6.0,0) {P/S};
+    \node[newblk, minimum width=2.2cm] (sync) at (1.0,-2.0) {time and frequency\\synchronization};
+    \node[newblk, minimum width=1.6cm] (est) at (4.45,-2.0) {channel\\estimation};
+    \foreach \a/\b in {sp/fft, fft/eq, eq/ps} {
+        \foreach \y in {-0.75,-0.45,-0.15,0.15,0.45,0.75} {
+            \draw (\a.east |- 0,\y) -- (\b.west |- 0,\y);
+        }
+    }
+    \draw[->] (in) -- (cfo);
+    \draw[->] (cfo) -- (rcp);
+    \draw[->] (rcp) -- (sp);
+    \draw[->] (ps) -- ++(0.7,0) node[right, font=\scriptsize] {$\hat{s}_{k,m}$};
+    % Synchronization taps the input, corrects frequency and places the FFT window
+    \fill (-0.35,0) circle (1.2pt);
+    \draw[->] (-0.35,0) |- (sync.west);
+    \draw[->] (sync.north -| cfo) -- (cfo.south) node[pos=0.5, right, font=\scriptsize] {$\hat{\varepsilon}$};
+    \draw[->] (sync.north -| rcp) -- (rcp.south) node[pos=0.5, left, font=\tiny, align=right] {window\\start};
+    % Channel estimation from the pilots after the FFT, feeds the equalizer
+    \draw[->] (fft.south) -- (fft.south |- est.north) node[pos=0.5, left, font=\tiny] {pilots};
+    \draw[->] (eq.south |- est.north) -- (eq.south) node[pos=0.5, right, font=\tiny] {$\hat{H}_{k,m}$};
+\end{tikzpicture}

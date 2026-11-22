@@ -1,0 +1,24 @@
+\begin{tikzpicture}[>=latex, thick]
+    % Received symbol: CP partly disturbed by the previous symbol, valid FFT window starts
+    \def\D{1.6}   % CP length
+    \def\L{0.7}   % channel length tau_max
+    \def\T{5.0}   % useful symbol length
+    \fill[red!25] (0,0) rectangle (\L,0.5);
+    \fill[green!20] (\L,0) rectangle (\D,0.5);
+    \draw (0,0) rectangle (\D,0.5);
+    \draw (\D,0) rectangle ({\D+\T},0.5);
+    \node[font=\scriptsize] at ({\D/2},0.25) {CP};
+    \node[font=\scriptsize] at ({\D+\T/2},0.25) {useful part, length $T$};
+    \node[font=\tiny, red!60!black, align=right, anchor=east] at (-0.15,0.3) {ISI from\\previous symbol};
+    \draw[|-|, thin] (0,-0.2) -- (\L,-0.2) node[midway, below, font=\tiny] {$\tau_\mathrm{max}$};
+    \draw[|-|, thin] (0,-0.65) -- (\D,-0.65) node[midway, below, font=\tiny] {$\Delta$};
+    % Valid range for the start of the FFT window
+    \draw[green!40!black, line width=1.2pt, |-|] (\L,0.75) -- (\D,0.75);
+    \node[font=\tiny, green!40!black, anchor=south] at ({(\L+\D)/2},0.8) {valid start};
+    % Ideal and early FFT windows
+    \draw[blue!70!black, ->, line width=0.9pt] (\D,-1.3) -- ({\D+\T},-1.3);
+    \node[font=\tiny, blue!70!black, anchor=west] at ({\D+\T+0.05},-1.3) {ideal window};
+    \draw[blue!40, ->, line width=0.9pt] ({\L+0.3},-1.65) -- ({\L+0.3+\T},-1.65);
+    \node[font=\tiny, blue!50!black, anchor=west] at ({\L+0.3+\T+0.05},-1.65) {early: phase ramp only};
+    \draw[->] (-0.2,0) -- ({\D+\T+0.4},0) node[below, font=\scriptsize] {$t$};
+\end{tikzpicture}

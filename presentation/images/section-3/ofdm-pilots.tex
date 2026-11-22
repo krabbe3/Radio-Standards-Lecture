@@ -1,0 +1,20 @@
+\begin{tikzpicture}[>=latex]
+    % Scattered pilots as in DVB-T: every 12th subcarrier, shifted by 3 from symbol to symbol
+    \def\c{0.19}
+    \foreach \m in {0,...,7} {
+        \foreach \k in {0,...,23} {
+            \pgfmathtruncatemacro{\pil}{mod(\k,12)==3*mod(\m,4) ? 1 : 0}
+            \ifnum\pil=1
+                \draw[fill=red!70, draw=gray] ({\m*\c*2},{\k*\c}) rectangle ({(\m+1)*\c*2},{(\k+1)*\c});
+            \else
+                \draw[fill=gray!12, draw=gray!60] ({\m*\c*2},{\k*\c}) rectangle ({(\m+1)*\c*2},{(\k+1)*\c});
+            \fi
+        }
+    }
+    \draw[->, thick] (0,0) -- ({16*\c+0.4},0) node[below, font=\scriptsize] {$t$ (symbol $m$)};
+    \draw[->, thick] (0,0) -- (0,{24*\c+0.3}) node[left, font=\scriptsize] {$f$ ($k$)};
+    \draw[fill=red!70, draw=gray] ({16*\c+0.3},{20*\c}) rectangle ({16*\c+0.3+2*\c},{21*\c});
+    \node[font=\tiny, anchor=west] at ({18*\c+0.35},{20.5*\c}) {pilot};
+    \draw[fill=gray!12, draw=gray!60] ({16*\c+0.3},{18*\c}) rectangle ({16*\c+0.3+2*\c},{19*\c});
+    \node[font=\tiny, anchor=west] at ({18*\c+0.35},{18.5*\c}) {data};
+\end{tikzpicture}
