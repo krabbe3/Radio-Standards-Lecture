@@ -1,0 +1,23 @@
+\begin{tikzpicture}[>=latex, thick]
+    % Guard interval with zero padding: tails fall into the empty guard intervals
+    \def\W{1.1}
+    \def\G{0.4}
+    \def\H{0.4}
+    \tikzset{tail/.style={line width=0.8pt}}
+    \foreach \i/\c in {0/green!50!black, 1/cyan!80!black, 2/red} {
+        \pgfmathsetmacro{\xs}{\i*(\W+\G)}
+        % transmitted symbols (top)
+        \draw[\c] (\xs,1.6) rectangle ({\xs+\W},{1.6+\H});
+        % received symbols with channel tail inside the guard interval (middle)
+        \draw[\c] (\xs,0) -- (\xs,\H) -- ({\xs+\W},\H);
+        \draw[\c, tail] ({\xs+\W},\H) .. controls ({\xs+\W+0.15},{\H-0.02}) and ({\xs+\W+0.15},0) .. ({\xs+\W+0.3},0);
+        \draw[red!50!black, line width=1.2pt] ({\xs+\W+0.05},-0.05) -- ({\xs+\W+0.35},0.35) ({\xs+\W+0.05},0.35) -- ({\xs+\W+0.35},-0.05);
+        % after discarding the guard intervals (bottom)
+        \draw[\c] ({\i*\W},-1.6) rectangle ({(\i+1)*\W},{-1.6+\H});
+        \draw[->, thin, \c] ({\xs+\W/2},-0.15) -- ({\i*\W+\W/2},{-1.6+\H+0.1});
+    }
+    \foreach \y/\lab in {1.6/{x(t)}, 0/{y(t)}, -1.6/{\tilde{y}(t)}} {
+        \draw[->] (0,\y) -- (4.8,\y) node[below, font=\scriptsize] {$t$};
+        \draw[->] (0,\y) -- (0,{\y+0.75}) node[left, font=\scriptsize] {$\lab$};
+    }
+\end{tikzpicture}

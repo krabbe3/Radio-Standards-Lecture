@@ -1,0 +1,820 @@
+\subsectionFrame{Intersymbol Interference in Multipath Channels}
+
+\begin{frame}{An Idealized Multipath Channel}
+  \slidelabel{3:multipath}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      Channel as \gls{acro:lti} System (\cref{1:lti})
+      \begin{itemize}
+        \item Fully described by the impulse response $h(t)$
+        \item $y(t) = x(t) * h(t)$
+        \item $Y(f) = X(f) \cdot H(f)$
+      \end{itemize}
+      \vspace{0.4em}
+      Example with Four Paths
+      \begin{itemize}
+        \item \Gls{acro:los} connects the two antennas directly
+        \item \Gls{acro:los} is the strongest and shortest path
+        \item Reflections arrive later, attenuated and possibly inverted
+        \item Delay spread $\tau_\mathrm{max} \approx \qty{58}{\micro\second}$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \input{images/section-3/ofdm-multipath}
+
+      \vspace{0.3em}
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-cir.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Two Exemplary BPSK Data Streams}
+  \slidelabel{3:bpsk}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-bpsk-streams.pdf}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      Stream 1
+      \begin{itemize}
+        \item $T_{\mathrm{s},1} = \qty{15}{\micro\second}$
+        \item $R_{\mathrm{s},1} \approx \qty{66}{\kilo\bit\per\second}$
+      \end{itemize}
+      Stream 2
+      \begin{itemize}
+        \item $T_{\mathrm{s},2} = \qty{510}{\micro\second}$
+        \item $R_{\mathrm{s},2} \approx \qty{2}{\kilo\bit\per\second}$
+      \end{itemize}
+      Both Streams
+      \begin{itemize}
+        \item \Gls{acro:bpsk}: $T_\mathrm{b} = T_\mathrm{s}$
+        \item $R_\mathrm{s} = 1/T_\mathrm{s}$
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{block}{Question}
+    How does the \gls{acro:isi} depend on the symbol duration $T_\mathrm{s}$?
+  \end{block}
+\end{frame}
+
+\begin{frame}{ISI Impact on the First BPSK Stream}
+  \slidelabel{3:isi-short}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      Procedure
+      \begin{itemize}
+        \item Convolve $x_1(t)$ separately with each Dirac delta of $h(t)$ (\cref{3:multipath})
+        \item Top: the four delayed and weighted copies
+        \item Bottom: the receiver sees only their sum $y_1(t)$
+      \end{itemize}
+      \vspace{0.4em}
+      Observation
+      \begin{itemize}
+        \item Delay spread of about four symbols
+        \item $y_1(t)$ barely resembles $x_1(t)$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-isi-stream1.pdf}
+
+      {\footnotesize Zoom on the first \qty{100}{\micro\second}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ISI Impact on the Second BPSK Stream}
+  \slidelabel{3:isi-long}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      Same channel, long symbols
+      \begin{itemize}
+        \item All four copies overlap almost completely with the same symbol
+        \item Only a small part at the start of each symbol is disturbed
+      \end{itemize}
+      \begin{alertblock}{Key Insight}
+        The effects of \gls{acro:isi} on the longer $T_\mathrm{s}$ are barely visible.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-isi-stream2.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dependency of the ISI on the Symbol Duration}
+  \slidelabel{3:isi-duration}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \input{images/section-3/ofdm-tf-isi}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      Short Symbols (top)
+      \begin{itemize}
+        \item $T_\mathrm{s} \ll \tau_\mathrm{max}$ $\rightarrow$ severe \gls{acro:isi}
+        \item Large bandwidth $\sim 1/T_\mathrm{s}$
+      \end{itemize}
+      \vspace{0.4em}
+      Long Symbols (bottom)
+      \begin{itemize}
+        \item $T_\mathrm{s} \gg \tau_\mathrm{max}$ $\rightarrow$ negligible \gls{acro:isi}
+        \item Small bandwidth
+      \end{itemize}
+      \vspace{0.4em}
+      Band-pass transmission $\rightarrow$ same conclusions
+    \end{column}
+  \end{columns}
+  \begin{alertblock}{Key Insight}
+    $T_\mathrm{s}$ much shorter than the length of the impulse response $\tau_\mathrm{max}$ leads to severe \gls{acro:isi}. A long symbol duration mitigates the effects of \gls{acro:isi}.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Frequency Interpretation I}
+  \slidelabel{3:freq-1}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \Gls{acro:cost}~207 Typical Urban channel model~\cite{cost207}
+      \begin{itemize}
+        \item Defined by its \gls{acro:pdp}
+          \[
+            \mathrm{PDP}(\tau) = \expect\left\{|h(\tau)|^2\right\}
+          \]
+        \item Exponential decay, about \qty{-30}{\decibel} after \qty{7}{\micro\second}
+        \item Each realization of $h(t)$ gives a frequency-selective $|H(f)|^2$
+      \end{itemize}
+      \centering
+      \includegraphics[width=0.6\linewidth]{images/section-3/ofdm-pdp.pdf}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-freq-interp-1.pdf}
+
+      {\footnotesize $T_\mathrm{s} = \qty{3}{\micro\second}$, $f_\mathrm{c} = \qty{300}{\mega\hertz}$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Frequency Interpretation II}
+  \slidelabel{3:freq-2}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      Top plot
+      \begin{itemize}
+        \item Transmission of a few symbols
+        \item \Gls{acro:isi} caused by the first symbol (qualitatively)
+      \end{itemize}
+      \vspace{0.4em}
+      Bottom plot
+      \begin{itemize}
+        \item Transfer function $|H(f)|^2$
+        \item Highlighted: bandwidth occupied by the transmitted signal
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-freq-interp-2.pdf}
+
+      {\footnotesize $T_\mathrm{s} = \qty{17.5}{\micro\second}$}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Frequency Interpretation III}
+  \slidelabel{3:freq-3}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      As the symbol duration increases
+      \begin{itemize}
+        \item The occupied bandwidth decreases
+        \item The channel seen by the signal becomes increasingly flat
+        \item The portion of each symbol affected by \gls{acro:isi} becomes increasingly small
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-freq-interp-3.pdf}
+
+      {\footnotesize $T_\mathrm{s} = \qty{32}{\micro\second}$}
+    \end{column}
+  \end{columns}
+  \begin{alertblock}{Key Insight}
+    Little \gls{acro:isi} in time $\Leftrightarrow$ approximately flat channel in frequency.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Multicarrier Solution I}
+  \slidelabel{3:mc-1}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \input{images/section-3/ofdm-tf-mc}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      One Carrier (top)
+      \begin{itemize}
+        \item Symbol rate $R_\mathrm{s}$
+        \item Severe \gls{acro:isi}
+      \end{itemize}
+      \vspace{0.4em}
+      $K$ Parallel Carriers (bottom)
+      \begin{itemize}
+        \item Symbol rate $R_\mathrm{s}/K$ each
+        \item Symbol duration $K T_\mathrm{s}$
+        \item Same total rate and bandwidth
+        \item Negligible \gls{acro:isi}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Multicarrier Solution II}
+  \slidelabel{3:mc-2}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-mc-solution.pdf}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}
+        \item Top: one wideband carrier sees the full frequency selectivity
+        \item Bottom: the same band split into $K$ subchannels
+        \item Each subchannel is approximately flat
+      \end{itemize}
+      \begin{block}{Result}
+        Each subcarrier sees a flat channel, i.e., \gls{acro:awgn} transmission with a complex gain.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsectionFrame{OFDM}
+
+\begin{frame}{Orthogonal Frequency-Division Multiplexing}
+  \slidelabel{3:ofdm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \input{images/section-3/ofdm-grid}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item $x_{k,m}(t)$: $m$-th symbol on the $k$-th subcarrier
+        \item $m$: time index, $k$: frequency index
+        \item Goal: no \gls{acro:isi} and no \gls{acro:ici}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{block}{Orthogonality Condition}
+    \[
+      \left\langle x_{k,m}(t), x_{k',m'}(t) \right\rangle = 0 \quad \forall\, (k,m) \neq (k',m')
+    \]
+    Such a system is called \gls{acro:ofdm}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Transmitter Structure in Baseband}
+  \slidelabel{3:tx}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-3/ofdm-tx}}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{itemize}
+        \item Serial-to-parallel conversion of complex symbols $s_{k,m}$
+        \item Pulse shaping with $g(t)$
+        \item Modulation onto subcarrier frequency $f_k$
+        \item Sum over all subcarriers
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{block}{Transmit Signal}
+    \[
+      x(t) = \sum_m \sum_k s_{k,m}\, g(t - m T_\mathrm{s})\, \ee^{\jj 2\pi f_k t},
+      \qquad
+      x_\mathrm{BP}(t) = \re\left\{\sqrt{2}\, \ee^{\jj 2\pi f_\mathrm{c} t}\, x(t)\right\}
+    \]
+    Baseband to band-pass as in \cref{1:baseband-1}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Receiver Structure in Baseband}
+  \slidelabel{3:rx}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-3/ofdm-rx}}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{itemize}
+        \item Shift each subcarrier to baseband
+        \item \Gls{acro:mf}, sampling at $m T_\mathrm{s}$, decision
+        \item Parallel-to-serial conversion
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{block}{Matched Filter}
+    \[
+      g_\mathrm{MF}(t) = g^*(-t)
+      \quad \tf \quad
+      G_\mathrm{MF}(f) = G^*(f)
+    \]
+  \end{block}
+\end{frame}
+
+\begin{frame}{Strict-Sense OFDM}
+  \slidelabel{3:strict}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      Orthogonality in time $\rightarrow$ rectangular windows
+      \[
+        g_\mathrm{rect}(t) =
+        \begin{cases}
+          1, & 0 \le t \le T_\mathrm{s} \\
+          0, & \text{else}
+        \end{cases}
+      \]
+      Orthogonality in frequency $\rightarrow$ Nyquist criterion
+      \[
+        |G_\mathrm{rect}(f)|^2 = \frac{T_\mathrm{s}^2 \sin^2(\pi f T_\mathrm{s})}{(\pi f T_\mathrm{s})^2}
+      \]
+      \begin{block}{Subcarrier Spacing}
+        \[
+          f_{k+1} - f_k = \Delta_f = \frac{1}{T_\mathrm{s}}
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-subcarriers.pdf}
+
+      \vspace{0.3em}
+      \begin{itemize}
+        \item Each subcarrier peaks where all others have a zero
+        \item Spectra overlap, yet the subcarriers do not interfere
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The OFDM Power Spectral Density}
+  \slidelabel{3:psd}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-psd.pdf}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{itemize}
+        \item Uncorrelated symbols on the $K$ subcarriers
+        \item Total \gls{acro:psd} is the sum of the $K$ individual \glspl{acro:psd}
+        \item Dashed: two single subcarriers
+        \item Flat in-band, slowly decaying sidelobes of the sinc functions
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{OFDM FFT Implementation I}
+  \slidelabel{3:fft-1}
+  The rectangular pulse leads to a particularly efficient implementation. First symbol, $m = 0$:
+  \[
+    x(t) = \sum_k s_{k,0}\, \ee^{\jj 2\pi k \Delta_f t}\, \mathrm{rect}\left(\frac{t}{T_\mathrm{s}} - \frac{1}{2}\right)
+  \]
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.30\textwidth}
+      \centering
+      \input{images/section-3/ofdm-rect-sampling}
+    \end{column}
+    \begin{column}{0.66\textwidth}
+      Sample $K$ times per symbol, $\Delta_t = T_\mathrm{s}/K$, with $\Delta_f = 1/T_\mathrm{s}$:
+      \[
+        x[n] = x(n\Delta_t) = \sum_{k=0}^{K-1} s_{k,0}\, \ee^{\jj 2\pi \frac{k}{T_\mathrm{s}} n \frac{T_\mathrm{s}}{K}}
+        = \sum_{k=0}^{K-1} s_{k,0}\, \ee^{\jj 2\pi \frac{k n}{K}}
+      \]
+    \end{column}
+  \end{columns}
+  \begin{alertblock}{Key Insight}
+    This is the \gls{acro:idft} kernel (\cref{1:dft-1}): the transmitter is a $K$-point \gls{acro:ifft} of the symbols $s_{k,m}$, the receiver an \gls{acro:fft}.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{OFDM FFT Implementation II}
+  \slidelabel{3:fft-2}
+  \centering
+  \resizebox{0.95\linewidth}{!}{\input{images/section-3/ofdm-fft-chain}}
+
+  \raggedright
+  \vspace{0.6em}
+  \begin{itemize}
+    \item Banks of oscillators and filters are replaced by one \gls{acro:ifft} and one \gls{acro:fft}
+    \item Orthogonality of the system defined so far is guaranteed only for a frequency-flat channel
+    \item Sampling with $\Delta_t = T_\mathrm{s}/K$ introduces aliasing: the spectrum of $x(t)$ is a sum of sinc functions and therefore not band-limited (\cref{3:psd})
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{OFDM FFT Implementation III}
+  \slidelabel{3:fft-3}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \input{images/section-3/ofdm-fft-zeros}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      Mitigating Aliasing
+      \begin{itemize}
+        \item Choose $N_\mathrm{FFT} > K$
+        \item The extra subcarriers at the band edges are not modulated (zeros)
+        \item They act as guard bands, so the analog filters after the \gls{acro:dac} can be simple
+        \item The receiver is symmetric
+      \end{itemize}
+      \begin{block}{Example: \gls{acro:dab}~\cite{etsi-en300401}}
+        $N_\mathrm{FFT} = 2048$, $K = 1536$
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsectionFrame{OFDM in Practical Multipath Channels}
+
+\begin{frame}{Limits to Reducing ISI}
+  \slidelabel{3:limits}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      Idea
+      \begin{itemize}
+        \item \Gls{acro:fft} implementation has low computational complexity
+        \item Allows a very large number $K$ of subcarriers
+        \item Long symbol durations $T_\mathrm{s}$ suppress the \gls{acro:isi} almost completely
+      \end{itemize}
+      \vspace{0.4em}
+      Two Practical Limitations
+      \begin{enumerate}
+        \item The crest factor grows with $K$
+        \item Sensitivity to Doppler and frequency synchronization errors grows with long $T_\mathrm{s}$
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{alertblock}{Consequence}
+        $K$ and $T_\mathrm{s}$ cannot grow arbitrarily. Some \gls{acro:isi} remains and has to be handled differently.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Limits to Reducing ISI: Crest Factor}
+  \slidelabel{3:papr}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      Definition
+      \begin{itemize}
+        \item Crest factor, here as \gls{acro:papr}:
+          \[
+            \mathrm{PAPR} = \frac{\max\left[|x(t)|^2\right]}{\expect\left[|x(t)|^2\right]}
+          \]
+        \item Worst case for \gls{acro:ofdm}: $\mathrm{PAPR} = K$, the number of modulated subcarriers
+      \end{itemize}
+      \vspace{0.4em}
+      Consequence
+      \begin{itemize}
+        \item Large \gls{acro:papr} requires expensive linear power amplifiers
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Intuitive Explanation}
+        \begin{itemize}
+          \item Peak power: all $K$ exponentials in phase at one time instant
+          \item Amplitude $A$ per subcarrier: peak power $K^2 A^2$
+          \item Average power: $K A^2$
+        \end{itemize}
+        \[
+          \Rightarrow \mathrm{PAPR} = \frac{K^2 A^2}{K A^2} = K
+        \]
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Limits to Reducing ISI: Frequency Synchronization}
+  \slidelabel{3:doppler}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-3/ofdm-subcarriers.pdf}
+
+      {\footnotesize Subcarrier spacing $\Delta_f = 1/T_\mathrm{s}$}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item Long $T_\mathrm{s}$ means small $\Delta_f$
+        \item A frequency offset moves the sampling point away from the zeros of the neighbors $\rightarrow$ \gls{acro:ici}
+        \item Small $\Delta_f$ makes frequency synchronization challenging
+        \item The maximum velocity tolerated by the system decreases with smaller $\Delta_f$
+      \end{itemize}
+      \begin{block}{Doppler Shift}
+        \[
+          f = \left(1 - \frac{v}{c}\right) f_0
+          \quad\Rightarrow\quad
+          |f - f_0| = \frac{v}{c} f_0 \ll \Delta_f
+        \]
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ISI Impact on OFDM Symbols}
+  \slidelabel{3:isi-ofdm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \input{images/section-3/ofdm-symbols-isi}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item Each symbol is long compared to $h(t)$
+        \item Only the beginning of each symbol is disturbed by the tail of the previous one
+      \end{itemize}
+      \begin{alertblock}{Key Insight}
+        \Gls{acro:isi} is mitigated but not completely avoided. The remaining \gls{acro:isi} can be removed by sacrificing bit rate for a guard interval.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Guard Interval with Zero Padding}
+  \slidelabel{3:zero-padding}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \input{images/section-3/ofdm-guard-zp}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{enumerate}
+        \item Transmitter leaves an empty guard interval between symbols
+        \item Channel tails fall into the guard intervals
+        \item Receiver discards the guard intervals before decoding
+      \end{enumerate}
+      \begin{alertblock}{Problem}
+        No \gls{acro:isi}, but the linear convolution with the channel destroys the orthogonality in frequency $\rightarrow$ \gls{acro:ici}.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Cyclic Prefix I}
+  \slidelabel{3:cp-1}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \input{images/section-3/ofdm-cp}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      A smarter use of the guard interval: the \gls{acro:cp}
+      \begin{itemize}
+        \item The last part of each \gls{acro:ofdm} symbol is copied into the guard interval in front of it
+        \item Guard interval length $\Delta$, useful symbol duration $T$
+      \end{itemize}
+      \vspace{0.4em}
+      Effects at the Receiver
+      \begin{enumerate}
+        \item The beginning of each symbol is still affected by the channel
+        \item The guard interval contains the \gls{acro:isi}
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Cyclic Prefix II}
+  \slidelabel{3:cp-2}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \input{images/section-3/ofdm-cp-rx}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      The receiver discards the guard interval before decoding
+      \begin{itemize}
+        \item $\Delta$: guard interval length
+        \item $\tau_\mathrm{max}$: length of the impulse response
+      \end{itemize}
+      \vspace{0.4em}
+      Effects
+      \begin{enumerate}
+        \item No \gls{acro:isi}
+        \item The channel performs a cyclic convolution on each remaining symbol (\cref{1:dft-2})
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \begin{alertblock}{Result}
+    Given $\Delta \geq \tau_\mathrm{max}$ $\rightarrow$ no \gls{acro:isi} and no \gls{acro:ici}.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Cyclic Prefix III}
+  \slidelabel{3:cp-3}
+  \centering
+  \resizebox{0.9\linewidth}{!}{\input{images/section-3/ofdm-cp-chain}}
+
+  \raggedright
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item Cyclic convolution in time becomes multiplication after the \gls{acro:fft}
+        \item Each symbol $s_{k,m}$ at the \gls{acro:ifft} input is multiplied by the channel coefficient $H_k$ of its subcarrier
+        \item Sampling interval $\Delta_t = T/N_\mathrm{FFT}$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \[
+        H_k = \mathrm{DFT}\left\{h(n \Delta_t)\right\}, \quad n = 0, \dots, N_\mathrm{FFT}-1
+      \]
+      \[
+        \tilde{s}_{k,m} = s_{k,m} \cdot H_k
+      \]
+      \begin{block}{Vector Notation}
+        \[
+          \tilde{\mathbf{s}}_m = \mathbf{s}_m \circ \mathbf{H} \in \mathbb{C}^{N_\mathrm{FFT} \times 1}
+        \]
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Cyclic Prefix IV: Equalization}
+  \slidelabel{3:cp-4}
+  \centering
+  \resizebox{0.95\linewidth}{!}{\input{images/section-3/ofdm-cp-chain-eq}}
+
+  \raggedright
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item A channel estimate $\hat{h}(t)$, or $\hat{H}_k$, inverts the channel on the $K$ parallel transmissions
+        \item One complex division per subcarrier
+      \end{itemize}
+      \begin{block}{Single-Tap Equalizer}
+        \[
+          \hat{s}_{k,m} = \tilde{s}_{k,m} \cdot \frac{1}{\hat{H}_k}
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      Further Options
+      \begin{itemize}
+        \item Improve the \gls{acro:snr} by distributing power over the subcarriers $\rightarrow$ water-filling
+        \item Adapt to the channel with different modulation schemes on different subcarriers
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Guard Interval for Single-Frequency Networks}
+  \slidelabel{3:sfn}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item Several transmitters send the same signal, time and frequency synchronized
+        \item Guard interval or \gls{acro:cp} also handles the \gls{acro:isi} from different antennas
+      \end{itemize}
+      \[
+        h_\mathrm{eff}(t) = h_1(t) + h_2(t) + h_3(t)
+      \]
+      \begin{block}{Example: \gls{acro:dab} Transmission Mode I~\cite{etsi-en300401}}
+        $T = \qty{1}{\milli\second}$, $\Delta = \qty{246}{\micro\second}$, $K = 1536$\\
+        $B = K \cdot \Delta_f \approx \qty{1.5}{\mega\hertz}$
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \input{images/section-3/ofdm-sfn}
+
+      \vspace{0.6em}
+      \raggedright
+      Maximum path difference between first and last arrival without \gls{acro:isi}:
+      \[
+        \Delta_l = \Delta \cdot c \approx \qty{74}{\kilo\meter}
+      \]
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Example: DVB-T, 8k Mode, 8 MHz Channel}
+  \slidelabel{3:dvbt}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \centering
+      \input{images/section-3/ofdm-symbol-timing}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tabular}{ll}
+        \toprule
+        \textbf{Parameter} & \textbf{Value}~\cite{etsi-en300744} \\
+        \midrule
+        Useful symbol duration & $T = \qty{896}{\micro\second}$ \\
+        Guard interval & $\Delta = \qty{224}{\micro\second}$ \\
+        Symbol duration & $T_\mathrm{s} = \qty{1120}{\micro\second}$ \\
+        Subcarrier spacing & $\Delta_f = 1/T \approx \qty{1.12}{\kilo\hertz}$ \\
+        Number of subcarriers & $K = 6817$ \\
+        \Gls{acro:fft} size & $N_\mathrm{FFT} = 8192$ \\
+        Total bandwidth & $B = K \cdot \Delta_f \approx \qty{7.6}{\mega\hertz}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \begin{block}{Long Guard Interval}
+    $\Delta = T/4$ tolerates path differences up to $\approx \qty{67}{\kilo\meter}$, suitable for large \glspl{acro:sfn}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Example: IEEE 802.11a WLAN}
+  \slidelabel{3:wlan}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      \centering
+      \input{images/section-3/ofdm-symbol-timing}
+    \end{column}
+    \begin{column}{0.60\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{ll}
+        \toprule
+        \textbf{Parameter} & \textbf{Value}~\cite{ieee-80211a} \\
+        \midrule
+        Useful symbol duration & $T = \qty{3.2}{\micro\second}$ \\
+        Guard interval & $\Delta = \qty{0.8}{\micro\second}$ \\
+        Symbol duration & $T_\mathrm{s} = \qty{4}{\micro\second}$ \\
+        Symbol rate per subcarrier & $R_\mathrm{s} = 1/T_\mathrm{s} = \qty{250}{kBd}$ \\
+        Subcarrier spacing & $\Delta_f = 1/T = \qty{312.5}{\kilo\hertz}$ \\
+        Number of subcarriers & $K = 52$ \\
+        Total bandwidth & $B = K \cdot \Delta_f = \qty{16.25}{\mega\hertz}$ \\
+        Total symbol rate & $K/T_\mathrm{s} = \qty{13}{MBd}$ \\
+        16-\gls{acro:qam} on each subcarrier & $M = 4$ bit/symbol \\
+        Total gross bit rate & $R_\mathrm{b} = M K / T_\mathrm{s} = \qty{52}{\mega\bit\per\second}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{0.3em}
+  \begin{block}{Short Guard Interval}
+    Indoor channels have short delay spreads, so $\Delta = \qty{0.8}{\micro\second}$ suffices.
+  \end{block}
+\end{frame}
+
+
+\subsectionFrame{Summary}
+
+\begin{frame}{Summary: OFDM}
+  \slidelabel{3:summary}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      Basic Principle
+      \begin{itemize}
+        \item Data with symbol rate $R_\mathrm{s}$ is parallelized into $K$ streams with $R_\mathrm{s}/K$
+        \item Orthogonality by choice of pulse shape and subcarrier spacing, e.g., rectangle of length $T_\mathrm{s}$ and $\Delta_f = 1/T_\mathrm{s}$
+        \item Efficient implementation with \gls{acro:ifft} and \gls{acro:fft}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \gls{acro:ofdm} in Practical Multipath Channels
+      \begin{itemize}
+        \item \Gls{acro:isi} could be avoided with very large $K$ and $T_\mathrm{s}$
+        \item Practical limitations (\gls{acro:papr}, Doppler) prevent this
+        \item \Gls{acro:isi} is avoided with a guard interval
+        \item Orthogonality in frequency (no \gls{acro:ici}) is kept with a \gls{acro:cp}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Summary: Advantages and Disadvantages}
+  \slidelabel{3:pros-cons}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Advantages}
+        \begin{itemize}
+          \item High data rates in multipath channels
+          \item Efficient implementation with the \gls{acro:fft}
+          \item No \gls{acro:isi} and no \gls{acro:ici}
+          \item Simple single-tap equalization per subcarrier
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Disadvantages}
+        \begin{itemize}
+          \item Guard interval causes a loss of efficiency
+          \item Sensitive to Doppler
+          \item Challenging frequency synchronization
+          \item High \gls{acro:papr}, requires a linear processing chain
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}

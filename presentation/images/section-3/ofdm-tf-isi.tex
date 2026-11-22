@@ -1,0 +1,22 @@
+\begin{tikzpicture}[>=latex]
+    % Time-frequency occupation: short symbols (top) vs. long symbols (bottom)
+    \tikzset{sym/.style={draw, thick}}
+    % Short symbols: wide band, many symbols
+    \foreach \i in {0,...,11} {
+        \pgfmathsetmacro{\shade}{mod(\i,2)==0 ? 25 : 10}
+        \draw[sym, fill=gray!\shade] ({0.3*\i},1.6) rectangle ({0.3*\i+0.3},2.8);
+    }
+    \draw[->, thick] (0,1.4) -- (3.9,1.4) node[below, font=\scriptsize] {$t$};
+    \draw[->, thick] (0,1.4) -- (0,3.0) node[left, font=\scriptsize] {$f$};
+    \draw[<->] (0,1.5) -- (0.3,1.5);
+    \node[font=\scriptsize, anchor=north west] at (0,1.4) {$T_\mathrm{s}$};
+    % Long symbols: narrow band, few symbols
+    \foreach \i in {0,1,2} {
+        \pgfmathsetmacro{\shade}{mod(\i,2)==0 ? 10 : 25}
+        \draw[sym, fill=gray!\shade] ({1.2*\i},0.2) rectangle ({1.2*\i+1.2},0.5);
+    }
+    \draw[->, thick] (0,0) -- (3.9,0) node[below, font=\scriptsize] {$t$};
+    \draw[->, thick] (0,0) -- (0,0.9) node[left, font=\scriptsize] {$f$};
+    \draw[<->] (0,0.1) -- (1.2,0.1);
+    \node[font=\scriptsize, anchor=north] at (0.6,0) {$T_\mathrm{s}$};
+\end{tikzpicture}

@@ -34,7 +34,8 @@ radio-standards/
 │   └── references.bib  # Bibliography
 ├── scripts/            # Python demonstration scripts
 │   ├── section-1/      # Preliminaries (Fourier, beamforming)
-│   └── section-2/      # Evolution of cellular standards (reuse, modulation)
+│   ├── section-2/      # Evolution of cellular standards (reuse, modulation)
+│   └── section-3/      # OFDM figures
 ```
 
 ## Prerequisites
@@ -99,4 +100,8 @@ The `scripts/` directory contains interactive Python demonstrations, grouped by 
 - `pulse-shapes.py` - Rectangular, triangular, Gaussian, and root-raised-cosine pulses: time domain, spectrum, 99 % bandwidth, and intersymbol interference, with adjustable roll-off, BT, and truncation
 - `raised_cosine.py` - Generates the raised-cosine figure (time and frequency domain) for the slides
 - `gmsk-8psk.py` - GMSK vs. 8-PSK (EDGE) at the GSM symbol rate: constellation, envelope, spectrum, and bit error rate, with adjustable SNR and amplifier backoff
+
+### `scripts/section-3/` (OFDM)
+
+- `ofdm_figures.py` - Generates the OFDM figures for the slides: multipath channel, ISI on short and long symbols, frequency interpretation, multicarrier split, subcarrier spectra, and OFDM PSD
 

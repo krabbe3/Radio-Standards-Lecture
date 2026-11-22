@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=latex]
+    % OFDM time-frequency grid: symbol m on subcarrier k
+    \foreach \k in {0,...,3} {
+        \foreach \m in {0,1,2} {
+            \pgfmathsetmacro{\shade}{mod(\m+\k,2)==0 ? 25 : 10}
+            \draw[thick, fill=gray!\shade] ({1.3*\m},{0.2+0.35*\k}) rectangle ({1.3*\m+1.3},{0.55+0.35*\k});
+        }
+    }
+    \draw[thick, fill=teal!60] (1.3,1.25) rectangle (2.6,1.6);
+    \node[font=\scriptsize] at (1.95,1.425) {$x_{k,m}(t)$};
+    \draw[->, thick] (0,0) -- (4.3,0) node[below, font=\scriptsize] {$t$};
+    \draw[->, thick] (0,0) -- (0,1.9) node[left, font=\scriptsize] {$f$};
+    \node[font=\scriptsize, left] at (0,1.425) {$k$};
+    \node[font=\scriptsize, below] at (1.95,0) {$m$};
+\end{tikzpicture}

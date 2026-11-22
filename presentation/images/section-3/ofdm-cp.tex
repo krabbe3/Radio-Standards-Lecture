@@ -1,0 +1,25 @@
+\begin{tikzpicture}[>=latex, thick]
+    % Cyclic prefix: the last part of each symbol is copied into the guard interval
+    \def\W{1.2}
+    \def\G{0.3}
+    \def\H{0.4}
+    \tikzset{tail/.style={line width=0.8pt}}
+    \foreach \i/\c in {0/green!50!black, 1/cyan!80!black, 2/red} {
+        \pgfmathsetmacro{\xs}{\i*(\W+\G)}
+        % transmitted: dotted prefix followed by the symbol, copied part dotted inside the symbol
+        \draw[\c, densely dotted] (\xs,1.4) rectangle ({\xs+\G},{1.4+\H});
+        \draw[\c] ({\xs+\G},1.4) rectangle ({\xs+\G+\W},{1.4+\H});
+        \draw[\c, densely dotted] ({\xs+\W},1.4) rectangle ({\xs+\G+\W},{1.4+\H});
+        \draw[->, \c, thin] ({\xs+\W+0.15},{1.4+\H+0.05}) .. controls ({\xs+\W},{1.4+\H+0.5}) and ({\xs+0.3},{1.4+\H+0.5}) .. ({\xs+0.15},{1.4+\H+0.05});
+        % received: channel tail of the previous symbol falls into the prefix
+        \draw[\c, densely dotted] (\xs,0) -- (\xs,\H) -- ({\xs+\G},\H);
+        \draw[\c] ({\xs+\G},\H) -- ({\xs+\G+\W},\H);
+        \draw[\c, tail] ({\xs+\G+\W},\H) .. controls ({\xs+\G+\W+0.15},{\H-0.02}) and ({\xs+\G+\W+0.15},0) .. ({\xs+\G+\W+0.3},0);
+    }
+    \foreach \y/\lab in {1.4/{x_\mathrm{cp}(t)}, 0/{y(t)}} {
+        \draw[->] (0,\y) -- (4.9,\y) node[below, font=\scriptsize] {$t$};
+        \draw[->] (0,\y) -- (0,{\y+0.9}) node[left, font=\scriptsize] {$\lab$};
+    }
+    \draw[<->, thin] (0,-0.2) -- (\G,-0.2) node[midway, below, font=\scriptsize] {$\Delta$};
+    \draw[<->, thin] (\G,-0.2) -- ({\G+\W},-0.2) node[midway, below, font=\scriptsize] {$T$};
+\end{tikzpicture}

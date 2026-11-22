@@ -1,0 +1,24 @@
+\begin{tikzpicture}[
+    >=latex,
+    block/.style={draw, fill=blue!10, minimum width=1.5cm, minimum height=0.5cm, font=\scriptsize},
+    mix/.style={draw, circle, inner sep=0pt, minimum size=0.4cm, path picture={
+        \draw (path picture bounding box.north west) -- (path picture bounding box.south east)
+              (path picture bounding box.south west) -- (path picture bounding box.north east);}},
+]
+    % Base-band OFDM transmitter: S/P, pulse shaping, modulation onto subcarriers, sum
+    \node[draw, fill=gray!20, minimum width=0.7cm, minimum height=4.0cm, font=\scriptsize] (sp) at (0,0) {S/P};
+    \node[draw, fill=gray!20, minimum width=0.7cm, minimum height=4.0cm] (sum) at (6.2,0) {$\Sigma$};
+    \node[font=\scriptsize, align=center] (in) at (-1.7,0) {complex\\symbols};
+    \draw[->] (in) -- (sp);
+    \foreach \y/\idx/\fidx/\n in {1.5/k-1/{k-1}/1, 0.5/k/k/2, -0.5/k+1/{k+1}/3, -1.5/k+2/{k+2}/4} {
+        \node[block] (g\n) at (2.3,\y) {$g(t - m T_\mathrm{s})$};
+        \node[mix] (m\n) at (4.3,\y) {};
+        \draw[->] (sp.east |- 0,\y) -- node[above, font=\tiny] {$s_{\idx,m}$} (g\n);
+        \draw[->] (g\n) -- (m\n);
+        \draw[->] (m\n) -- (sum.west |- 0,\y);
+        \draw[<-] (m\n.north) -- ++(0,0.2) node[above, font=\tiny, inner sep=1pt] {$\ee^{\jj 2\pi f_{\fidx} t}$};
+    }
+    \node at (2.3,2.15) {$\vdots$};
+    \node at (2.3,-2.0) {$\vdots$};
+    \draw[->] (sum) -- ++(1.0,0) node[right, font=\scriptsize] {$x(t)$};
+\end{tikzpicture}

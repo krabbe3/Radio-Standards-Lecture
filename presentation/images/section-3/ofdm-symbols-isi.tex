@@ -1,0 +1,29 @@
+\begin{tikzpicture}[>=latex, thick]
+    % Three OFDM symbols convolved with a short channel: tails spill into the next symbol
+    \def\W{1.4}
+    \def\H{0.45}
+    \tikzset{tail/.style={line width=0.8pt}}
+    % x(t)
+    \draw[->] (0,0) -- (4.6,0) node[below, font=\scriptsize] {$t$};
+    \draw[->] (0,0) -- (0,0.9) node[left, font=\scriptsize] {$x(t)$};
+    \foreach \i/\c in {0/green!50!black, 1/cyan!80!black, 2/red} {
+        \draw[\c] ({\i*\W},0) rectangle ({(\i+1)*\W},\H);
+    }
+    \node[font=\scriptsize, below] at (\W,0) {$T_\mathrm{s}$};
+    % h(t)
+    \node at (5.0,0.3) {$*$};
+    \draw[->] (5.4,0) -- (7.2,0) node[below, font=\scriptsize] {$t$};
+    \draw[->] (5.4,0) -- (5.4,0.9) node[left, font=\scriptsize] {$h(t)$};
+    \draw[tail] (5.4,0.4) .. controls (5.6,0.38) and (5.6,0) .. (5.75,0);
+    % y(t)
+    \node at (-0.6,-1.2) {$=$};
+    \begin{scope}[yshift=-1.5cm]
+        \draw[->] (0,0) -- (4.9,0) node[below, font=\scriptsize] {$t$};
+        \draw[->] (0,0) -- (0,0.9) node[left, font=\scriptsize] {$y(t)$};
+        \foreach \i/\c in {0/green!50!black, 1/cyan!80!black, 2/red} {
+            \draw[\c] ({\i*\W},0) -- ({\i*\W},\H) -- ({(\i+1)*\W},\H);
+            \draw[\c, tail] ({(\i+1)*\W},\H) .. controls ({(\i+1)*\W+0.2},{\H-0.02}) and ({(\i+1)*\W+0.2},0) .. ({(\i+1)*\W+0.35},0);
+        }
+        \node[font=\scriptsize, below] at (\W,0) {$T_\mathrm{s}$};
+    \end{scope}
+\end{tikzpicture}

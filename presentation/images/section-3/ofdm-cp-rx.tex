@@ -1,0 +1,22 @@
+\begin{tikzpicture}[>=latex, thick]
+    % Receiver discards the cyclic prefix: remaining parts are free of ISI
+    \def\W{1.2}
+    \def\G{0.3}
+    \def\H{0.4}
+    \tikzset{tail/.style={line width=0.8pt}}
+    \foreach \i/\c in {0/green!50!black, 1/cyan!80!black, 2/red} {
+        \pgfmathsetmacro{\xs}{\i*(\W+\G)}
+        \draw[\c, densely dotted] (\xs,0) -- (\xs,\H) -- ({\xs+\G},\H);
+        \draw[\c] ({\xs+\G},\H) -- ({\xs+\G+\W},\H);
+        \draw[\c, tail] ({\xs+\G+\W},\H) .. controls ({\xs+\G+\W+0.15},{\H-0.02}) and ({\xs+\G+\W+0.15},0) .. ({\xs+\G+\W+0.3},0);
+        \draw[red!50!black, line width=1.2pt] ({\xs},-0.03) -- ({\xs+\G},0.43) ({\xs},0.43) -- ({\xs+\G},-0.03);
+        \draw[\c] ({\i*\W},-1.6) rectangle ({(\i+1)*\W},{-1.6+\H});
+        \draw[->, thin, \c] ({\xs+\G+\W/2},-0.15) -- ({\i*\W+\W/2},{-1.6+\H+0.1});
+    }
+    \draw[red!50!black, line width=1.2pt] ({3*(\W+\G)},-0.03) -- ({3*(\W+\G)+\G},0.43) ({3*(\W+\G)},0.43) -- ({3*(\W+\G)+\G},-0.03);
+    \foreach \y/\lab in {0/{y(t)}, -1.6/{\tilde{y}(t)}} {
+        \draw[->] (0,\y) -- (4.9,\y) node[below, font=\scriptsize] {$t$};
+        \draw[->] (0,\y) -- (0,{\y+0.8}) node[left, font=\scriptsize] {$\lab$};
+    }
+    \draw[<->, thin] (0,-0.2) -- (\G,-0.2) node[midway, below, font=\scriptsize] {$\Delta$};
+\end{tikzpicture}
