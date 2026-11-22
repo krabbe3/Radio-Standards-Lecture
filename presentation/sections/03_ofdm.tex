@@ -386,24 +386,6 @@
   \end{columns}
 \end{frame}
 
-
-\begin{frame}{OFDM in the Analog and Digital Domain}
-  \slidelabel{3:ad-overview}
-  \centering
-  \resizebox{0.88\linewidth}{!}{\input{images/section-3/ofdm-ad-chain}}
-
-  \raggedright
-  \vspace{0.3em}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \alert{Analog view (so far):} continuous time $t$, oscillators, pulses $g(t)$, \glspl{acro:mf}, i.e., the signal on the air
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \alert{Digital view (implementation):} discrete time $n$, one \gls{acro:ifft} and one \gls{acro:fft}, with \gls{acro:dac} and \gls{acro:adc} as the border
-    \end{column}
-  \end{columns}
-\end{frame}
-
 \begin{frame}{OFDM FFT Implementation: Same Signal, Two Views}
   \slidelabel{3:ad-tx}
   \begin{columns}[T,onlytextwidth]
@@ -431,6 +413,23 @@
   \begin{alertblock}{Key Insight}
     The \gls{acro:ifft} outputs are exact samples of the analog \gls{acro:ofdm} symbol.
   \end{alertblock}
+\end{frame}
+
+\begin{frame}{OFDM in the Analog and Digital Domain}
+  \slidelabel{3:ad-overview}
+  \centering
+  \resizebox{0.88\linewidth}{!}{\input{images/section-3/ofdm-ad-chain}}
+
+  \raggedright
+  \vspace{0.3em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \alert{Analog view (so far):} continuous time $t$, oscillators, pulses $g(t)$, \glspl{acro:mf}, i.e., the signal on the air
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \alert{Digital view (implementation):} discrete time $n$, one \gls{acro:ifft} and one \gls{acro:fft}, with \gls{acro:dac} and \gls{acro:adc} as the border
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{OFDM FFT Implementation: From Samples to Waveform}

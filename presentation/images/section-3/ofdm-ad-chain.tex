@@ -1,41 +1,57 @@
 \begin{tikzpicture}[
     >=latex,
     blk/.style={draw, fill=white, minimum width=1.3cm, minimum height=0.75cm, font=\scriptsize, align=center},
+    sp/.style={blk, minimum width=0.75cm, fill=teal!12},
+    tf/.style={blk, minimum width=1.0cm, fill=teal!30},
     sig/.style={font=\tiny, above, inner sep=1.5pt},
+    par/.style={->, shorten >=0pt},
 ]
     % Domains: digital baseband | analog baseband | RF (band-pass)
-    \fill[blue!8] (-0.5,-2.0) rectangle (4.6,2.0);
-    \fill[orange!12] (4.6,-2.0) rectangle (8.4,2.0);
-    \fill[red!8] (8.4,-2.0) rectangle (11.4,2.0);
-    \node[font=\scriptsize\bfseries, align=center] at (2.05,2.35) {digital baseband\\[-2pt]{\normalfont\tiny discrete time $n$, numbers}};
-    \node[font=\scriptsize\bfseries, align=center] at (6.5,2.35) {analog baseband\\[-2pt]{\normalfont\tiny continuous time $t$, voltages}};
-    \node[font=\scriptsize\bfseries, align=center] at (9.9,2.35) {RF\\[-2pt]{\normalfont\tiny band-pass around $f_\mathrm{c}$}};
+    \fill[blue!8] (-0.5,-2.0) rectangle (6.0,2.0);
+    \fill[orange!12] (6.0,-2.0) rectangle (9.8,2.0);
+    \fill[red!8] (9.8,-2.0) rectangle (12.8,2.0);
+    \node[font=\scriptsize\bfseries, align=center] at (2.75,2.35) {digital baseband\\[-2pt]{\normalfont\tiny discrete time $n$, numbers}};
+    \node[font=\scriptsize\bfseries, align=center] at (7.9,2.35) {analog baseband\\[-2pt]{\normalfont\tiny continuous time $t$, voltages}};
+    \node[font=\scriptsize\bfseries, align=center] at (11.3,2.35) {RF\\[-2pt]{\normalfont\tiny band-pass around $f_\mathrm{c}$}};
 
     % Transmitter (top row, left to right)
     \node[blk] (map) at (0.3,1.0) {QAM\\mapping};
-    \node[blk, fill=teal!30] (ifft) at (2.3,1.0) {S/P, IFFT,\\P/S};
-    \node[blk, fill=gray!25] (dac) at (4.6,1.0) {DAC};
-    \node[blk] (lpf1) at (6.5,1.0) {low-pass\\filter};
-    \node[blk, fill=gray!25] (up) at (8.4,1.0) {up-\\conversion};
+    \node[sp] (sp1) at (1.9,1.0) {S/P};
+    \node[tf] (ifft) at (3.2,1.0) {IFFT};
+    \node[sp] (ps1) at (4.5,1.0) {P/S};
+    \node[blk, fill=gray!25] (dac) at (6.0,1.0) {DAC};
+    \node[blk] (lpf1) at (7.9,1.0) {low-pass\\filter};
+    \node[blk, fill=gray!25] (up) at (9.8,1.0) {up-\\conversion};
     % Channel
-    \node[blk, fill=gray!8, minimum height=2.75cm] (ch) at (10.5,0) {radio\\channel\\$h(t)$};
+    \node[blk, fill=gray!8, minimum height=2.75cm] (ch) at (11.9,0) {radio\\channel\\$h(t)$};
     % Receiver (bottom row, right to left)
-    \node[blk, fill=gray!25] (down) at (8.4,-1.0) {down-\\conversion};
-    \node[blk] (lpf2) at (6.5,-1.0) {low-pass\\filter};
-    \node[blk, fill=gray!25] (adc) at (4.6,-1.0) {ADC};
-    \node[blk, fill=teal!30] (fft) at (2.3,-1.0) {S/P, FFT,\\P/S};
+    \node[blk, fill=gray!25] (down) at (9.8,-1.0) {down-\\conversion};
+    \node[blk] (lpf2) at (7.9,-1.0) {low-pass\\filter};
+    \node[blk, fill=gray!25] (adc) at (6.0,-1.0) {ADC};
+    \node[sp] (sp2) at (4.5,-1.0) {S/P};
+    \node[tf] (fft) at (3.2,-1.0) {FFT};
+    \node[sp] (ps2) at (1.9,-1.0) {P/S};
     \node[blk] (eq) at (0.3,-1.0) {equalizer,\\demapping};
 
-    \draw[->] (map) -- node[sig] {$s_{k,m}$} (ifft);
-    \draw[->] (ifft) -- node[sig] {$x[n]$} (dac);
+    % Serial connections
+    \draw[->] (map) -- node[sig] {$s_{k,m}$} (sp1);
+    \draw[->] (ps1) -- node[sig] {$x[n]$} (dac);
     \draw[->] (dac) -- (lpf1);
     \draw[->] (lpf1) -- node[sig] {$x(t)$} (up);
     \draw[->] (up) -- node[sig] {$x_\mathrm{BP}(t)$} (ch.west |- up);
     \draw[->] (ch.west |- down) -- node[sig] {$y_\mathrm{BP}(t)$} (down);
     \draw[->] (down) -- (lpf2);
     \draw[->] (lpf2) -- node[sig] {$y(t)$} (adc);
-    \draw[->] (adc) -- node[sig] {$y[n]$} (fft);
-    \draw[->] (fft) -- node[sig] {$\tilde{s}_{k,m}$} (eq);
+    \draw[->] (adc) -- node[sig] {$y[n]$} (sp2);
+    \draw[->] (ps2) -- node[sig] {$\tilde{s}_{k,m}$} (eq);
     \draw[->] (eq.south) -- ++(0,-0.45) node[right, font=\tiny] {$\hat{s}_{k,m}$};
     \draw[<-] (map.north) -- ++(0,0.4) node[right, font=\tiny] {bits};
+
+    % Parallel connections (N streams, around the (I)FFT)
+    \foreach \dy in {-0.22,0,0.22} {
+        \draw[par] ([yshift=\dy cm]sp1.east) -- ([yshift=\dy cm]ifft.west);
+        \draw[par] ([yshift=\dy cm]ifft.east) -- ([yshift=\dy cm]ps1.west);
+        \draw[par] ([yshift=\dy cm]sp2.west) -- ([yshift=\dy cm]fft.east);
+        \draw[par] ([yshift=\dy cm]fft.west) -- ([yshift=\dy cm]ps2.east);
+    }
 \end{tikzpicture}

@@ -293,14 +293,29 @@ save(fig, "ofdm-ad-samples.pdf")
 
 # 9) Spectrum at the DAC: periodic replicas, zero-order hold, reconstruction filter
 def dac_panel(ax, n_fft, k_used, title):
-    """Frequencies normalized to fs = N * Delta_f, used band idealized as flat."""
-    fq = np.linspace(-2.5, 2.5, 5001)
+    """Frequencies normalized to fs = N * Delta_f. Each replica is drawn as the
+    K individual sinc^2 subcarrier spectra plus their sum (power spectrum)."""
+    fq = np.linspace(-2.5, 2.5, 8001)
     half = k_used / (2 * n_fft)  # edge of the used band in units of fs
+    ks = np.arange(k_used) - (k_used - 1) / 2  # used subcarriers, centered
     digital = np.zeros_like(fq)
     for m in range(-3, 4):  # replicas at multiples of fs
-        band = np.abs(fq - m) <= half
-        digital[band] = 1.0
-        ax.fill_between(fq, 0, np.where(band, 1.0, 0.0), color="#3050d0" if m == 0 else "0.8", alpha=0.35 if m == 0 else 0.6, linewidth=0)
+        sub = np.sinc(n_fft * (fq[None, :] - m) - ks[:, None]) ** 2
+        psd = sub.sum(0)
+        digital += psd
+        if m == 0:
+            col, fill = "#3050d0", 0.3
+        elif abs(m) == 1:  # first aliases: the ones the filter has to remove
+            col, fill = "#d04040", 0.25
+        else:
+            col, fill = "0.55", 0.2
+        for row in sub:
+            ax.plot(fq, row, color=col, linewidth=0.4, alpha=0.7)
+        ax.fill_between(fq, 0, psd, color=col, alpha=fill, linewidth=0)
+        ax.plot(fq, psd, color=col, linewidth=0.9, label=r"spectrum of $x[n]$" if m == 0 else None)
+    ax.text(0, 1.1, "wanted", ha="center", va="bottom", fontsize=6.5, color="#3050d0")
+    for m in (-1, 1):
+        ax.text(m, 1.1, "alias", ha="center", va="bottom", fontsize=6.5, color="#d04040")
     zoh = np.sinc(fq) ** 2
     ax.plot(fq, digital * zoh, color="black", linewidth=1.0, label="after DAC")
     ax.plot(fq, zoh, color="black", linewidth=0.6, linestyle=":", label=r"hold: $\mathrm{sinc}^2(f/f_\mathrm{s})$")
@@ -311,21 +326,25 @@ def dac_panel(ax, n_fft, k_used, title):
         for sgn in (-1, 1):
             ax.axvspan(sgn * half, sgn * (1 - half), color="orange", alpha=0.3, linewidth=0)
     else:
-        ax.plot([-2.5, -0.5, -0.5, 0.5, 0.5, 2.5], [0, 0, 1, 1, 0, 0], color="C3", linewidth=1.3, linestyle="--", label="ideal filter required")
+        ax.plot([-2.5, -0.5, -0.5, 0.5, 0.5, 2.5], [0, 0, 1, 1, 0, 0], color="C3", linewidth=1.3, linestyle="--", label="reconstruction filter")
     ax.set_xlim(-2.5, 2.5)
-    ax.set_ylim(0, 1.25)
+    ax.set_ylim(0, 1.35)
     ax.set_yticks([])
     ax.set_title(title, fontsize=8)
-    ax.legend(loc="upper right", fontsize=6, ncol=1, framealpha=0.9)
 
 
-fig, (a1, a2) = plt.subplots(2, 1, figsize=(4.6, 3.2), sharex=True)
-dac_panel(a1, 48, 48, r"$N = K$: replicas touch, no room for a filter")
-dac_panel(a2, 64, 48, r"$N > K$: unused subcarriers leave a transition band (orange)")
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(4.6, 3.4), sharex=True)
+dac_panel(a1, 12, 12, r"$N = K$: replicas touch, no room for a filter")
+dac_panel(a2, 16, 12, r"$N > K$: unused subcarriers leave a transition band (orange)")
 a2.set_xticks([-2, -1, 0, 1, 2])
 a2.set_xticklabels([r"$-2f_\mathrm{s}$", r"$-f_\mathrm{s}$", "0", r"$f_\mathrm{s}$", r"$2f_\mathrm{s}$"])
 a2.set_xlabel(r"$f$")
-fig.tight_layout(h_pad=0.4)
+handles = {}
+for ax in (a1, a2):
+    for h, lbl in zip(*ax.get_legend_handles_labels()):
+        handles.setdefault(lbl, h)
+fig.tight_layout(h_pad=0.4, rect=(0, 0.04, 1, 1))
+fig.legend(handles.values(), handles.keys(), loc="lower center", ncol=4, fontsize=5.5, frameon=False, handlelength=1.8, columnspacing=1.0)
 save(fig, "ofdm-ad-dac-spectrum.pdf")
 
 # 10) Synchronization: correlation of the CP with the end of the symbol
