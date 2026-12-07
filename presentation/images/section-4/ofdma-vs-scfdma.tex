@@ -1,0 +1,30 @@
+\begin{tikzpicture}[>=latex, font=\scriptsize]
+    % Same four symbols d1..d4 in OFDMA and SC-FDMA (one OFDM symbol, M = 4 subcarriers)
+    \def\W{2.4}
+    \def\H{1.6}
+    \tikzset{
+        s1/.style={fill=blue!45}, s2/.style={fill=orange!60},
+        s3/.style={fill=green!45}, s4/.style={fill=red!40},
+    }
+    % OFDMA: each symbol on one subcarrier for the whole symbol duration
+    \foreach \i in {1,...,4} {
+        \draw[s\i] (0,{(\i-1)*\H/4}) rectangle (\W,{\i*\H/4});
+        \node at ({\W/2},{(\i-0.5)*\H/4}) {$d_\i$};
+    }
+    \draw[->, thick] (0,0) -- ({\W+0.4},0) node[below] {$t$};
+    \draw[->, thick] (0,0) -- (0,{\H+0.35}) node[left] {$f$};
+    \node[align=center] at ({\W/2},{\H+0.55}) {\textbf{\acrshort{acro:ofdma}}};
+    \draw[<->] (0,-0.25) -- (\W,-0.25) node[midway, below] {$T$};
+    % SC-FDMA: each symbol over all M subcarriers for T/M
+    \begin{scope}[xshift=3.6cm]
+        \foreach \i in {1,...,4} {
+            \draw[s\i] ({(\i-1)*\W/4},0) rectangle ({\i*\W/4},\H);
+            \node at ({(\i-0.5)*\W/4},{\H/2}) {$d_\i$};
+        }
+        \draw[->, thick] (0,0) -- ({\W+0.4},0) node[below] {$t$};
+        \draw[->, thick] (0,0) -- (0,{\H+0.35}) node[left] {$f$};
+        \node[align=center] at ({\W/2},{\H+0.55}) {\textbf{\acrshort{acro:scfdma}}};
+        \draw[<->] (0,-0.25) -- ({\W/4},-0.25) node[midway, below] {$T/M$};
+        \draw[<->] ({\W+0.15},0) -- ({\W+0.15},\H) node[midway, right] {$M \Delta_f$};
+    \end{scope}
+\end{tikzpicture}

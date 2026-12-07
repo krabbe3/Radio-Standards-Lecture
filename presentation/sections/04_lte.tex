@@ -1,0 +1,868 @@
+\subsectionFrame{From 3G to 4G}
+
+\begin{frame}{Why a New Air Interface?}
+  \slidelabel{4:motivation}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      Limits of 3G (\cref{2:summary-3g})
+      \begin{itemize}
+        \item Higher data rates need wider carriers than \qty{5}{\mega\hertz}
+        \item Wider carriers mean shorter chips and more resolvable paths: rake fingers and interference between paths grow (\cref{2:rake})
+        \item Since the smartphone (2007), data instead of voice dominates the traffic
+      \end{itemize}
+      \vspace{0.4em}
+      Requirements for the Successor
+      \begin{itemize}
+        \item Packet-only (all-IP) system, no circuit switching
+        \item Low latency for interactive services
+        \item Flexible bandwidth that fits into fragmented spectrum
+        \item Higher spectral efficiency, lower cost per bit
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{3GPP Work Item (from 2004)}
+        ``Long Term Evolution'' of \gls{acro:umts}: new radio interface (E-UTRA) and new packet core (\gls{acro:epc})~\cite{dahlman-4g}
+      \end{block}
+      \begin{alertblock}{Key Insight}
+        4G invents no new principle: \gls{acro:ofdm} and \gls{acro:mimo} were known before. 4G makes them the core of a cellular system.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{What Is ``4G''?}
+  \slidelabel{4:what-is-4g}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      IMT-Advanced (Successor of IMT-2000, \cref{2:imt-2000})
+      \begin{itemize}
+        \item \Gls{acro:itu} requirements, e.g., peak spectral efficiency \qty{15}{bit/s/Hz} in the downlink, up to \qty{40}{\mega\hertz}~\cite{itu-m2134}
+        \item Vision: up to \qty{1}{\giga\bit\per\second} for low and \qty{100}{\mega\bit\per\second} for high mobility
+        \item \Gls{acro:lte} Rel-8 does not meet all requirements (``3.9G'')
+        \item 2010: \gls{acro:itu} accepts the term 4G also for \gls{acro:lte} $\rightarrow$ marketing
+        \item 2012: \gls{acro:ltea} and WirelessMAN-Advanced (IEEE 802.16m) approved as IMT-Advanced
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{lll}
+        \toprule
+        \textbf{Release} & \textbf{Name} & \textbf{Marketing} \\
+        \midrule
+        Rel-8 (2008) & \acrshort{acro:lte} & 4G \\
+        Rel-9 (2009) & \acrshort{acro:lte} & 4G \\
+        Rel-10 (2011) & \acrshort{acro:ltea} & 4G+ \\
+        Rel-11/12 (2012--15) & \acrshort{acro:ltea} & 4G+ \\
+        Rel-13/14 (2016--17) & LTE-A Pro & ``4.5G'' \\
+        \bottomrule
+      \end{tabular}
+
+      {\scriptsize Years: freeze of the release, approximate~\cite{dahlman-4g}}
+
+      \normalsize
+      \raggedright
+      \vspace{0.5em}
+      \alert{Remark:} 4G and 4G+ are marketing names. The standards are called \gls{acro:lte} and \gls{acro:ltea}.
+      \begin{block}{Competitors}
+        \Gls{acro:wimax} (IEEE 802.16e/m), also \gls{acro:ofdma}, lost the operators. 3GPP2 stopped UMB in 2008: one global standard family.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{LTE Design Targets}
+  \slidelabel{4:targets}
+  \centering
+  \footnotesize
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Requirement} & \textbf{Target}~\cite{tr25913} & \textbf{Enabler} \\
+    \midrule
+    Peak rate downlink & \qty{100}{\mega\bit\per\second} in \qty{20}{\mega\hertz} & \acrshort{acro:ofdm}, 64-\acrshort{acro:qam}, \acrshort{acro:mimo} (\cref{4:peak-rate}) \\
+    Peak rate uplink & \qty{50}{\mega\bit\per\second} in \qty{20}{\mega\hertz} & \acrshort{acro:scfdma} (\cref{4:scfdma-tx}) \\
+    Spectral efficiency & 3--4$\times$ (DL), 2--3$\times$ (UL) of \acrshort{acro:hspa} Rel-6 & \acrshort{acro:mimo}, scheduling (\cref{4:scheduling}) \\
+    User-plane latency & $<\qty{5}{\milli\second}$ in the \acrshort{acro:ran} & \qty{1}{\milli\second} \acrshort{acro:tti}, flat architecture \\
+    Bandwidth & 1.4 to \qty{20}{\mega\hertz} & Scalable \acrshort{acro:ofdm} (\cref{4:bandwidth}) \\
+    Mobility & Optimized up to \qty{15}{\kilo\meter\per\hour}, supported up to \qty{350}{\kilo\meter\per\hour} & Subcarrier spacing (\cref{4:why-15khz}) \\
+    Duplex & Paired and unpaired spectrum & \acrshort{acro:fdd} and \acrshort{acro:tdd}, same frame \\
+    \bottomrule
+  \end{tabular}
+
+  \normalsize
+  \vspace{1em}
+  \begin{block}{Rel-8 Result}
+    Peak rates of \qty{300}{\mega\bit\per\second} downlink ($4\times4$ \gls{acro:mimo}) and \qty{75}{\mega\bit\per\second} uplink~\cite{ts36306}
+  \end{block}
+\end{frame}
+
+
+\subsectionFrame{OFDM in the LTE Downlink}
+
+\begin{frame}{Why OFDM for 4G?}
+  \slidelabel{4:why-ofdm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      Higher Data Rates Need Wider Bandwidth
+      \begin{itemize}
+        \item Single carrier in \qty{20}{\mega\hertz}: symbols of $\approx\qty{50}{\nano\second}$, a delay spread of a few \unit{\micro\second} spans $\approx 100$ symbols (\cref{3:isi-duration})
+        \item \Gls{acro:cdma}: one rake finger per path, interference between paths (\cref{2:rake})
+        \item \Gls{acro:ofdm}: 1200 subcarriers of \qty{15}{\kilo\hertz}, each one flat: one-tap equalizer (\cref{3:cp-4})
+      \end{itemize}
+      \vspace{0.4em}
+      Further Benefits
+      \begin{itemize}
+        \item Bandwidth scales with the number of subcarriers
+        \item Scheduling in time and frequency (\gls{acro:ofdma}, \cref{3:ofdma})
+        \item \Gls{acro:mimo} per subcarrier: one small matrix instead of a matrix-valued convolution (\cref{4:mimo-model})
+        \item Broadcast as \gls{acro:sfn} (\cref{3:dvbt})
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Complexity}
+        \begin{itemize}
+          \item Time-domain equalizer: taps grow with bandwidth $\times$ delay spread
+          \item \Gls{acro:ofdm}: one \gls{acro:fft} plus one multiplication per subcarrier
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Key Insight}
+        \Gls{acro:ofdm} keeps the receiver simple as the bandwidth grows. This is the main reason for 4G.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{LTE Numerology}
+  \slidelabel{4:numerology}
+  \centering
+  \resizebox{0.8\linewidth}{!}{\input{images/section-4/lte-frame}}
+
+  \vspace{0.6em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{ll}
+        \toprule
+        \textbf{Parameter} & \textbf{Value}~\cite{ts36211} \\
+        \midrule
+        Subcarrier spacing & $\Delta_f = \qty{15}{\kilo\hertz}$ \\
+        Useful symbol duration & $T = 1/\Delta_f \approx \qty{66.7}{\micro\second}$ \\
+        Normal \acrshort{acro:cp} & $\Delta \approx \qty{4.7}{\micro\second}$ (\qty{5.2}{\micro\second} for symbol 0) \\
+        Extended \acrshort{acro:cp} & $\Delta \approx \qty{16.7}{\micro\second}$, 6 symbols per slot \\
+        Basic time unit & $T_\mathrm{s} = 1/(\qty{15}{\kilo\hertz} \cdot 2048) \approx \qty{32.6}{\nano\second}$ \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Cyclic Prefix}
+        \begin{itemize}
+          \item Normal: path differences up to $\approx\qty{1.4}{\kilo\meter}$
+          \item Extended: $\approx\qty{5}{\kilo\meter}$, large cells and broadcast
+          \item Overhead: $1 - \frac{14 \cdot 2048}{30720} \approx \qty{6.7}{\percent}$
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Why 15 kHz?}
+  \slidelabel{4:why-15khz}
+  \centering
+  \footnotesize
+  \begin{tabular}{lccc}
+    \toprule
+    & \textbf{DVB-T 8k} (\cref{3:dvbt}) & \textbf{LTE} & \textbf{IEEE 802.11a} (\cref{3:wlan}) \\
+    \midrule
+    Subcarrier spacing $\Delta_f$ & \qty{1.12}{\kilo\hertz} & \qty{15}{\kilo\hertz} & \qty{312.5}{\kilo\hertz} \\
+    Useful symbol duration $T$ & \qty{896}{\micro\second} & \qty{66.7}{\micro\second} & \qty{3.2}{\micro\second} \\
+    Guard interval $\Delta$ & \qty{224}{\micro\second} & \qty{4.7}{\micro\second} & \qty{0.8}{\micro\second} \\
+    Max.\ path difference & $\approx\qty{67}{\kilo\meter}$ & $\approx\qty{1.4}{\kilo\meter}$ & $\approx\qty{240}{\meter}$ \\
+    Environment & Rooftop reception, \gls{acro:sfn} & Mobile, macro cells & Indoor, nomadic \\
+    \bottomrule
+  \end{tabular}
+
+  \normalsize
+  \vspace{0.6em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      Doppler at \qty{350}{\kilo\meter\per\hour} and \qty{2}{\giga\hertz}
+      \[
+        f_\mathrm{D} = \frac{v}{c} f_\mathrm{c} = \frac{\qty{97.2}{\meter\per\second}}{\qty{3e8}{\meter\per\second}} \cdot \qty{2}{\giga\hertz} \approx \qty{650}{\hertz}
+      \]
+      \begin{itemize}
+        \item LTE: $f_\mathrm{D}/\Delta_f \approx \qty{4}{\percent}$, little \gls{acro:ici} (\cref{3:doppler})
+        \item DVB-T spacing: $f_\mathrm{D}/\Delta_f \approx \qty{58}{\percent}$, not usable
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{alertblock}{Key Insight}
+        $\Delta_f$ trades \gls{acro:cp} overhead (delay spread) against \gls{acro:ici} (Doppler). \qty{15}{\kilo\hertz} fits fast terminals in macro cells.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Scalable Bandwidth}
+  \slidelabel{4:bandwidth}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{rrrrr}
+        \toprule
+        \textbf{Channel} & \textbf{\acrshortpl{acro:rb}} & \textbf{Subc.} & \textbf{\acrshort{acro:fft}} & \textbf{Sampling} \\
+        \midrule
+        \qty{1.4}{\mega\hertz} & 6 & 72 & 128 & \qty{1.92}{\mega\hertz} \\
+        \qty{3}{\mega\hertz} & 15 & 180 & 256 & \qty{3.84}{\mega\hertz} \\
+        \qty{5}{\mega\hertz} & 25 & 300 & 512 & \qty{7.68}{\mega\hertz} \\
+        \qty{10}{\mega\hertz} & 50 & 600 & 1024 & \qty{15.36}{\mega\hertz} \\
+        \qty{15}{\mega\hertz} & 75 & 900 & 1536 & \qty{23.04}{\mega\hertz} \\
+        \qty{20}{\mega\hertz} & 100 & 1200 & 2048 & \qty{30.72}{\mega\hertz} \\
+        \bottomrule
+      \end{tabular}
+
+      {\scriptsize Typical \gls{acro:fft} sizes, the standard fixes only the subcarriers~\cite{ts36211,sesia-lte}}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{itemize}
+        \item Same $\Delta_f$, symbols and frame in every bandwidth
+        \item Only the number of \glspl{acro:rb} changes
+        \item \qty{20}{\mega\hertz}: $1200 \cdot \qty{15}{\kilo\hertz} = \qty{18}{\mega\hertz}$ used, \qty{10}{\percent} guard band
+        \item Sampling rates are multiples of the \gls{acro:umts} chip rate \qty{3.84}{Mcps}: one clock for dual-mode terminals
+        \item Refarming: \gls{acro:lte} fits into former \gls{acro:gsm} and \gls{acro:umts} bands
+      \end{itemize}
+      \begin{alertblock}{Key Insight}
+        One air interface fits any spectrum slot from 1.4 to \qty{20}{\mega\hertz}.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Resource Grid and Reference Signals}
+  \slidelabel{4:grid}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-4/lte-resource-grid}}
+
+      {\footnotesize One \gls{acro:rb} pair (\qty{1}{\milli\second}), normal \gls{acro:cp}~\cite{ts36211}}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      Grid
+      \begin{itemize}
+        \item Resource element: one subcarrier $\times$ one symbol, carries one \gls{acro:qam} symbol
+        \item \Gls{acro:rb}: 12 subcarriers $\times$ 1 slot $=$ \qty{180}{\kilo\hertz} $\times$ \qty{0.5}{\milli\second}
+        \item Control region: first 1--3 symbols, scheduling assignments
+      \end{itemize}
+      \vspace{0.4em}
+      Reference Signals (Pilots, \cref{3:pilots})
+      \begin{itemize}
+        \item \Gls{acro:crs}: every 6th subcarrier, 4 symbols per subframe
+        \item One pattern per antenna port, the other ports stay silent there $\rightarrow$ each transmit antenna is estimated separately (basis for \gls{acro:mimo})
+        \item Overhead with 1, 2, 4 ports: \qty{4.8}{\percent}, \qty{9.5}{\percent}, \qty{14.3}{\percent}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Scheduling and Link Adaptation}
+  \slidelabel{4:scheduling}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-4/lte-freq-scheduling.pdf}
+
+      {\footnotesize Each \gls{acro:rb} goes to the user with the stronger channel}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item Every \qty{1}{\milli\second} the \gls{acro:enb} decides who gets which \glspl{acro:rb} (\gls{acro:hsdpa}: \qty{2}{\milli\second}, \cref{2:hspa})
+        \item \Gls{acro:ue} reports a \gls{acro:cqi} per subband
+        \item Channel-dependent scheduling in time and frequency
+        \item Link adaptation: QPSK, 16-\gls{acro:qam}, 64-\gls{acro:qam} and code rate (\gls{acro:mcs}) per transmission
+        \item \Gls{acro:harq}: fast retransmissions, \qty{8}{\milli\second} round trip (\gls{acro:fdd})
+      \end{itemize}
+      \begin{alertblock}{Key Insight}
+        Users rarely fade at the same frequency: frequency-selective fading becomes multi-user diversity.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Worked Example: Peak Data Rate}
+  \slidelabel{4:peak-rate}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \Gls{acro:lte} downlink in \qty{20}{\mega\hertz}, 64-\gls{acro:qam}
+      \begin{align*}
+        100~\text{RB} \times 12 &= 1200~\text{subcarriers} \\
+        1200 \times 14~\text{symbols/ms} &= 16.8 \cdot 10^{6}~\text{RE/s} \\
+        16.8 \cdot 10^{6}~\text{RE/s} \times 6~\text{bit} &= \qty{100.8}{\mega\bit\per\second}~\text{per layer}
+      \end{align*}
+      \begin{itemize}
+        \item 4 layers ($4\times4$ \gls{acro:mimo}): \qty{403}{\mega\bit\per\second} raw
+        \item Minus control region, reference signals, synchronization and coding: \qty{300}{\mega\bit\per\second} (category 5)~\cite{ts36306}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{llr}
+        \toprule
+        \textbf{System} & \textbf{\acrshort{acro:mimo}} & \textbf{Peak DL} \\
+        \midrule
+        DC-HSPA+ (\qty{10}{\mega\hertz}) & -- & \qty{42}{\mega\bit\per\second} \\
+        \acrshort{acro:lte} Cat 3 & $2\times2$ & \qty{100}{\mega\bit\per\second} \\
+        \acrshort{acro:lte} Cat 4 & $2\times2$ & \qty{150}{\mega\bit\per\second} \\
+        \acrshort{acro:lte} Cat 5 & $4\times4$ & \qty{300}{\mega\bit\per\second} \\
+        \bottomrule
+      \end{tabular}
+
+      \normalsize
+      \raggedright
+      \vspace{0.5em}
+      \begin{alertblock}{Without MIMO}
+        One layer gives at most $\approx\qty{75}{\mega\bit\per\second}$. The factor 4 comes from the spatial domain.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsectionFrame{Uplink: SC-FDMA}
+
+\begin{frame}{The Uplink Is Different}
+  \slidelabel{4:uplink}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      Terminal Constraints
+      \begin{itemize}
+        \item Battery-powered \gls{acro:pa}, maximum \qty{23}{dBm} (\qty{200}{\milli\watt})
+        \item \Gls{acro:pa} must stay linear up to the signal peaks: back-off $\approx$ \gls{acro:papr} (\cref{3:papr})
+        \item Every dB of back-off costs efficiency, battery life and coverage at the cell edge
+      \end{itemize}
+      \vspace{0.4em}
+      Multiple Access in the Uplink
+      \begin{itemize}
+        \item Many terminals transmit at the same time on different \glspl{acro:rb}
+        \item Orthogonality at the \gls{acro:enb}: all signals must arrive within the \gls{acro:cp} $\rightarrow$ timing advance (\cref{2:gsm-timing-advance})
+        \item Frequency offsets of the terminals must be corrected (\cref{3:sync-freq})
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Recall: \gls{acro:dftsofdm} (\cref{3:dfts-ofdm})}
+        A \gls{acro:dft} before the \gls{acro:ifft} puts the symbols back into time: envelope like a single carrier
+      \end{block}
+      \begin{alertblock}{Key Insight}
+        The uplink is limited by the power amplifier of the terminal, not by the receiver of the base station.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{SC-FDMA Transmitter}
+  \slidelabel{4:scfdma-tx}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \resizebox{0.9\linewidth}{!}{\input{images/section-3/ofdm-dfts-chain}}
+
+      \raggedright
+      \begin{itemize}
+        \item $M$-point \gls{acro:dft}, $M = 12 \times$ allocated \glspl{acro:rb}
+        \item Localized mapping on contiguous subcarriers
+        \item \Gls{acro:ifft} and \gls{acro:cp} as in the downlink: same numerology and frame
+        \item Result: single carrier with bandwidth $M\Delta_f$ and symbol duration $T/M$
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-4/lte-ul-mapping}}
+
+      {\footnotesize Uplink grid: one contiguous block per user, reference signals in symbols 3 and 10~\cite{ts36211}}
+
+      \raggedright
+      \vspace{0.6em}
+      \Gls{acro:dmrs} fills whole symbols: scattered pilots would break the single-carrier property.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{OFDMA vs.\ SC-FDMA}
+  \slidelabel{4:ofdma-vs-scfdma}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-4/ofdma-vs-scfdma}}
+
+      {\footnotesize Same four symbols $d_1, \dots, d_4$ in one \gls{acro:ofdm} symbol~\cite{myung-scfdma}}
+
+      \raggedright
+      \begin{itemize}
+        \item \Gls{acro:ofdma}: each symbol on one subcarrier for the whole $T$, every time sample sums all symbols
+        \item \Gls{acro:scfdma}: each symbol fills the whole allocated band for $T/M$
+        \item Still \gls{acro:ofdm}-based: same grid, \gls{acro:cp} and frequency-domain equalizer
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-4/lte-papr-ccdf.pdf}
+
+      {\footnotesize $N = 512$, $M = 120$ (10 \glspl{acro:rb}), $4\times$ oversampling}
+
+      \raggedright
+      \vspace{0.4em}
+      At $P = 10^{-3}$:
+      \begin{itemize}
+        \item QPSK: \qty{11.0}{\decibel} $\rightarrow$ \qty{7.6}{\decibel}
+        \item 16-\gls{acro:qam}: \qty{11.2}{\decibel} $\rightarrow$ \qty{8.7}{\decibel}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Downlink vs.\ Uplink}
+  \slidelabel{4:dl-ul}
+  \centering
+  \footnotesize
+  \begin{tabular}{lll}
+    \toprule
+    & \textbf{Downlink} & \textbf{Uplink} \\
+    \midrule
+    Waveform & \acrshort{acro:ofdma} & \acrshort{acro:scfdma} (\acrshort{acro:dftsofdm}) \\
+    Transmitter & \acrshort{acro:enb}, mains power & \acrshort{acro:ue}, battery \\
+    \acrshort{acro:papr} & High, linear \acrshort{acro:pa} at the \acrshort{acro:enb} & About 2--\qty{3}{\decibel} lower \\
+    Allocation & Any set of \acrshortpl{acro:rb} & Contiguous \acrshortpl{acro:rb} \\
+    Pilots & Scattered \acrshort{acro:crs} & \acrshort{acro:dmrs} in full symbols \\
+    Receiver & One-tap equalizer per subcarrier & Equalizer plus \acrshort{acro:idft} at the \acrshort{acro:enb} \\
+    \acrshort{acro:mimo} (Rel-8) & Up to 4 layers & 1 layer \\
+    Peak rate (Cat 5) & \qty{300}{\mega\bit\per\second} & \qty{75}{\mega\bit\per\second} \\
+    \bottomrule
+  \end{tabular}
+
+  \normalsize
+  \vspace{0.8em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Key Insight}
+        Asymmetric design: complexity goes where power and space are available, i.e., to the base station.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Outlook: 5G}
+        \Gls{acro:nr} uses \gls{acro:ofdm} also in the uplink, \gls{acro:dftsofdm} only for coverage-limited terminals.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsectionFrame{MIMO in 4G}
+
+\begin{frame}{From SISO to MIMO}
+  \slidelabel{4:mimo-model}
+  \centering
+  \resizebox{0.9\linewidth}{!}{\input{images/section-4/mimo-configs}}
+
+  \vspace{0.6em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      Model per Subcarrier $k$ (Flat Thanks to \gls{acro:ofdm})
+      \[
+        \mathbf{y}[k] = \mathbf{H}[k]\,\mathbf{x}[k] + \mathbf{n}[k], \qquad \mathbf{H}[k] \in \mathbb{C}^{N_r \times N_t}
+      \]
+      \begin{itemize}
+        \item $h_{ij}$: channel from transmit antenna $j$ to receive antenna $i$
+        \item $\mathbf{x}[k]$: one symbol per transmit antenna (or layer)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Why \gls{acro:ofdm} and \gls{acro:mimo} Fit Together}
+        \begin{itemize}
+          \item Single carrier: $\mathbf{y}[n] = \sum_l \mathbf{H}_l\,\mathbf{x}[n-l]$, a matrix-valued convolution
+          \item \Gls{acro:ofdm}: one small $N_r \times N_t$ matrix per subcarrier, like the one-tap equalizer
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Three Gains of Multiple Antennas}
+  \slidelabel{4:mimo-gains}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      Array Gain
+      \begin{itemize}
+        \item Coherent combining: \gls{acro:snr} grows with the number of antennas
+        \item Receive: \gls{acro:mrc} (\cref{2:rake}), transmit: precoding $=$ beamforming (\cref{1:spatial-3})
+      \end{itemize}
+      Diversity Gain
+      \begin{itemize}
+        \item Independent branches rarely fade at the same time
+        \item Gain below \qty{-10}{\decibel}: \qty{9.6}{\percent} (1 branch), \qty{1.7}{\percent} (2), \qty{0.07}{\percent} (4)
+      \end{itemize}
+      Multiplexing Gain
+      \begin{itemize}
+        \item Several streams (layers) on the same resource element
+        \item Needs a channel matrix of full rank: rich scattering
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-4/mimo-diversity.pdf}
+
+      {\footnotesize Rayleigh fading, \gls{acro:mrc} over $L$ branches, same mean}
+
+      \raggedright
+      \begin{block}{Trade-Off}
+        The same antennas give either more reliability (diversity) or more layers (multiplexing).
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{MIMO Capacity}
+  \slidelabel{4:mimo-capacity}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      Equal power per transmit antenna, \gls{acro:snr} $\rho$~\cite{telatar-mimo}:
+      \[
+        C = \log_2 \det\left(\mathbf{I} + \frac{\rho}{N_t}\mathbf{H}\mathbf{H}^H\right)~\text{bit/s/Hz}
+      \]
+      \Gls{acro:svd} $\mathbf{H} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^H$, eigenvalues $\lambda_i = \sigma_i^2$ of $\mathbf{H}\mathbf{H}^H$:
+      \[
+        C = \sum_{i=1}^{r} \log_2\left(1 + \frac{\rho}{N_t}\lambda_i\right)
+      \]
+      \begin{itemize}
+        \item $r = \operatorname{rank}(\mathbf{H}) \le \min(N_t, N_r)$ parallel spatial channels
+        \item High \gls{acro:snr}: $C \approx \min(N_t,N_r) \log_2 \rho$
+        \item Correlated antennas: $\lambda_1 \gg \lambda_2$, only one useful channel
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{images/section-4/mimo-capacity.pdf}
+
+      {\footnotesize Ergodic capacity, Rayleigh fading. At \qty{20}{\decibel}: 5.9, 11.3, \qty{22.1}{bit/s/Hz} for $1\times1$, $2\times2$, $4\times4$}
+
+      \raggedright
+      \vspace{0.3em}
+      \begin{alertblock}{Key Insight}
+        The \gls{acro:mimo} gain depends on the channel, not only on the number of antennas.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The Sector Antenna}
+  \slidelabel{4:sector}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-4/lte-sector-site}}
+
+      \vspace{0.4em}
+      \includegraphics[width=0.66\linewidth]{images/section-4/column-array-pattern.pdf}
+
+      {\footnotesize 10 elements, $d = 0.8\lambda$: \acrshort{acro:hpbw} $\approx 6^\circ$, gain \qty{10}{\decibel}}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{itemize}
+        \item Typical macro site: 3 sectors with $\approx 65^\circ$ horizontal \gls{acro:hpbw}, each sector is one cell
+        \item Panel antenna: vertical column of 8--16 elements, a \gls{acro:ula} in elevation (\cref{1:spatial-2})
+        \item Narrow vertical beam, gain \qtyrange{15}{18}{dBi}
+        \item Phase gradient over the elements: electrical downtilt of a few degrees, adjusted remotely (\gls{acro:ret})
+        \item Tilt sets cell size and interference to neighbors
+      \end{itemize}
+      \begin{block}{Antenna Port}
+        In \gls{acro:lte}, an ``antenna'' is an antenna port: one baseband signal, fed to a whole column.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Two Decorrelated Antennas per Sector}
+  \slidelabel{4:xpol}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-4/xpol-antenna}}
+
+      \vspace{0.8em}
+      \raggedright
+      \begin{alertblock}{Key Insight}
+        Cross-polarized panels gave $2\times2$ \gls{acro:mimo} without extra mast space. This is a main reason why \gls{acro:mimo} spread widely with 4G.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      Space Diversity
+      \begin{itemize}
+        \item Classic receive diversity of 2G/3G masts~\cite{lee-mobile}
+        \item 10--20$\,\lambda$ spacing, at \qty{900}{\mega\hertz} several meters
+      \end{itemize}
+      Polarization Diversity
+      \begin{itemize}
+        \item Elements slanted by $\pm 45^\circ$ in one radome
+        \item Scattering depolarizes the wave: two ports with low correlation
+        \item Standard for \gls{acro:lte} 2T2R, two X-pol columns for 4T4R
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{MIMO in 4G: Reality Check}
+  \slidelabel{4:mimo-reality}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      Deployment
+      \begin{itemize}
+        \item \Gls{acro:hspa}+ (Rel-7): $2\times2$ \gls{acro:mimo} specified, few networks enabled it
+        \item \Gls{acro:lte} (from 2009): $2\times2$ downlink from day one, every terminal with 2 receive antennas
+        \item From about 2017: $4\times4$ downlink on busy sites and in high-end phones
+        \item Uplink: one layer in practice
+        \item Closed loop: the terminal reports rank, preferred precoder and \gls{acro:cqi} (\cref{4:scheduling}), the \gls{acro:enb} adapts layers every \qty{1}{\milli\second}
+      \end{itemize}
+      \begin{block}{Outlook: \gls{acro:fdmimo} (Rel-13)}
+        2D arrays with up to 16 ports, beams in azimuth and elevation $\rightarrow$ massive \gls{acro:mimo} in 5G
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Advantages}
+        \begin{itemize}
+          \item Higher peak and cell throughput (layers)
+          \item Robust links (diversity)
+          \item Better coverage (array gain)
+          \item No additional spectrum
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Costs and Limits}
+        \begin{itemize}
+          \item RF chains and antennas on both sides
+          \item Pilot and feedback overhead
+          \item Gain depends on scattering: rank 1 in \gls{acro:los} and at the cell edge
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Live demo hidden for now: remove the comment environment to show it again
+\begin{comment}
+\begin{frame}{Live Demo: MIMO Capacity}
+  \slidelabel{4:mimo-demo}
+  \centering
+  Live demo: eigenvalues and capacity of a \gls{acro:mimo} channel
+  \begin{itemize}
+    \item scripts/section-4/mimo-capacity.py
+  \end{itemize}
+  \vspace{0.6em}
+  \raggedright
+  Things to Try
+  \begin{itemize}
+    \item $2\times2$ vs.\ $4\times4$ at \qty{20}{\decibel}: capacity grows with $\min(N_t, N_r)$
+    \item Increase the correlation (small angular spread at the base station): the second eigenvalue collapses
+    \item Increase the \gls{acro:los} K-factor: the channel becomes rank one
+    \item $1\times4$ vs.\ $2\times2$: diversity and array gain vs.\ multiplexing
+  \end{itemize}
+\end{frame}
+\end{comment}
+
+
+\subsectionFrame{4G+: LTE-Advanced}
+
+\begin{frame}{Carrier Aggregation}
+  \slidelabel{4:ca}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{\input{images/section-4/carrier-aggregation}}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}
+        \item More than \qty{20}{\mega\hertz}, but backward compatible: each \gls{acro:cc} is a Rel-8 carrier
+        \item Rel-10: up to 5 \glspl{acro:cc} ($\qty{100}{\mega\hertz}$), Rel-13: up to 32
+        \item Operator spectrum is fragmented, e.g., 800, 900, 1800, 2100 and \qty{2600}{\mega\hertz} in Germany
+        \item Coverage layer (\qty{800}{\mega\hertz}) plus capacity layer (1800, \qty{2600}{\mega\hertz})
+        \item Terminal needs one receive chain per band
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \begin{block}{``4G+''}
+    In operator marketing, 4G+ mostly means \gls{acro:ca}: the peak rate grows with the aggregated bandwidth~\cite{dahlman-4g}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{More Layers, Higher-Order Modulation}
+  \slidelabel{4:ltea-rates}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \footnotesize
+      \begin{tabular}{llrll}
+        \toprule
+        \textbf{Cat} & \textbf{Rel.} & \textbf{Peak DL} & \textbf{\acrshort{acro:mimo}} & \textbf{Bandwidth} \\
+        \midrule
+        4 & 8 & \qty{150}{\mega\bit\per\second} & $2\times2$ & \qty{20}{\mega\hertz} \\
+        6 & 10 & \qty{300}{\mega\bit\per\second} & $2\times2$ & $2\times\qty{20}{\mega\hertz}$ \\
+        9 & 11 & \qty{450}{\mega\bit\per\second} & $2\times2$ & $3\times\qty{20}{\mega\hertz}$ \\
+        16 & 12 & $\approx\qty{1}{\giga\bit\per\second}$ & $4\times4$ & \acrshort{acro:ca}, 256-\acrshort{acro:qam} \\
+        8 & 10 & \qty{3}{\giga\bit\per\second} & $8\times8$ & $5\times\qty{20}{\mega\hertz}$ \\
+        \bottomrule
+      \end{tabular}
+
+      {\scriptsize Terminal categories~\cite{ts36306}, category 8 only on paper}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item Rel-10: 8 layers downlink, 4 layers uplink
+        \item Rel-12: 256-\gls{acro:qam}, 8 instead of 6 bit per symbol, needs high \gls{acro:snr} near the \gls{acro:enb}
+        \item Peak rate $\propto$ bandwidth $\times$ layers $\times$ bits per symbol
+      \end{itemize}
+      \begin{alertblock}{Remark}
+        Users share the cell, typical rates are much lower.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{LTE-Advanced Pro and Beyond}
+  \slidelabel{4:ltea-pro}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{itemize}
+        \item Heterogeneous networks: small cells below the macro layer, \gls{acro:comp} transmission from several sites (Rel-11)
+        \item \Gls{acro:laa} (Rel-13): \gls{acro:lte} in the unlicensed \qty{5}{\giga\hertz} band with listen-before-talk, aggregated with a licensed carrier
+        \item Internet of Things (Rel-13): LTE-M (\qty{1.4}{\mega\hertz}) and \gls{acro:nbiot} (\qty{180}{\kilo\hertz}): low cost, deep coverage, years of battery life
+        \item V2X (Rel-14): direct communication between vehicles
+        \item \Gls{acro:fdmimo} (Rel-13): 2D antenna arrays (\cref{4:mimo-reality})
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{alertblock}{Key Insight}
+        \Gls{acro:lte} turns from a smartphone system into a platform for new markets. Many of these ideas continue in 5G \gls{acro:nr}.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsectionFrame{4G Beyond the Air Interface}
+
+\begin{frame}{Architecture and Rollout}
+  \slidelabel{4:architecture}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      All-IP Architecture~\cite{ts36300}
+      \begin{itemize}
+        \item Base station (\gls{acro:enb}) connects directly to the core (\gls{acro:epc}), no \gls{acro:rnc}: low latency
+        \item No circuit-switched domain: voice via \gls{acro:csfb} to 2G/3G, later \gls{acro:volte} (from 2012, Germany 2015)
+      \end{itemize}
+      \vspace{0.4em}
+      Rollout
+      \begin{itemize}
+        \item 12/2009: first networks in Stockholm and Oslo~\cite{teliasonera-lte-2009}
+        \item German auction 2010: $\approx 4.4$ billion euros, mostly for \qty{800}{\mega\hertz} (digital dividend)~\cite{bnetza-auction-2010}
+        \item \qty{800}{\mega\hertz} coverage obligation: rural areas without broadband first
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Compare 3G (\cref{2:3g-beyond})}
+        \Gls{acro:umts} auction 2000: about 50 billion euros
+      \end{block}
+      \begin{alertblock}{Key Insight}
+        In Germany, 4G started as a substitute for DSL in rural areas, not in the cities.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Business Models in 4G}
+  \slidelabel{4:business}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      From Minutes to Megabytes
+      \begin{itemize}
+        \item 2G/3G revenue: voice minutes and \gls{acro:sms}
+        \item 4G: voice and \gls{acro:sms} flat, tariffs differ by data volume and speed
+        \item \Gls{acro:ott} services (messengers, streaming) replace \gls{acro:sms} and voice
+        \item ``Bit pipe'' problem: operators carry the traffic, others earn on the services, \gls{acro:arpu} stagnates
+      \end{itemize}
+      \vspace{0.4em}
+      New Offers and Regulation
+      \begin{itemize}
+        \item Zero-rating: selected services do not count against the volume (e.g., Telekom StreamOn)
+        \item Net neutrality (EU Regulation 2015/2120~\cite{eu-2015-2120}): zero-rating ended by the \gls{acro:eu} Court of Justice in 2021~\cite{ecj-streamon}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{alertblock}{Key Insight}
+        4G made mobile connectivity a commodity: value moved to platforms and apps on top of the network.
+      \end{alertblock}
+      \alert{Remark:} \Gls{acro:lte} home routers also compete with fixed lines. Business models in general follow in a later lecture.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{LTE and Patents}
+  \slidelabel{4:patents}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \begin{itemize}
+        \item Thousands of patent families declared essential for \gls{acro:lte} at \gls{acro:etsi} (\cref{2:etsi-patents})
+        \item Many holders (Huawei, Qualcomm, Nokia, Ericsson, Samsung, LG, ZTE, \dots), no single dominant holder as with \gls{acro:cdma} (\cref{2:cdma-patents})
+        \item Royalty stacking: the individual \gls{acro:frand} rates may add up to more than a reasonable total
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Recall: \gls{acro:sep} and \gls{acro:frand}}
+        Essential patents cannot be avoided (\cref{1:patents-2}), \gls{acro:frand} terms are negotiated bilaterally.
+      \end{block}
+      \begin{alertblock}{Key Insight}
+        The basic \gls{acro:ofdm} patents had expired. The value lies in many detailed implementation patents.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+
+\subsectionFrame{Summary}
+
+\begin{frame}{Summary: Why OFDM and MIMO?}
+  \slidelabel{4:summary}
+  \centering
+  \footnotesize
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Shift} & \textbf{Bottleneck} & \textbf{Solution} \\
+    \midrule
+    Multicarrier (3.5G $\rightarrow$ 4G) & Rake complexity in wide carriers & \acrshort{acro:ofdma}, one-tap equalizer \\
+    Uplink waveform & High \acrshort{acro:papr} of \acrshort{acro:ofdm} & \acrshort{acro:scfdma} \\
+    Spatial domain & Limited spectrum, $C \propto \log_2 \rho$ & \acrshort{acro:mimo}: layers, diversity, array gain \\
+    All-IP & Separate circuit and packet domains & \acrshort{acro:epc}, \acrshort{acro:volte} \\
+    Fragmented spectrum (4G $\rightarrow$ 4G+) & At most \qty{20}{\mega\hertz} per carrier & Carrier aggregation \\
+    \bottomrule
+  \end{tabular}
+
+  \normalsize
+  \vspace{0.8em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Takeaways}
+        \begin{itemize}
+          \item \qty{15}{\kilo\hertz} numerology balances delay spread and Doppler
+          \item \Gls{acro:mimo} in practice: X-pol panels, 2 receive antennas per phone, rank adaptation via feedback
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Next: 5G}
+        \begin{itemize}
+          \item Flexible numerology: one $\Delta_f$ no longer fits all
+          \item Massive \gls{acro:mimo} and beam management
+          \item Millimeter waves
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}

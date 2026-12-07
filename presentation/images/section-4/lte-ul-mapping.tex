@@ -1,0 +1,23 @@
+\begin{tikzpicture}[>=latex, font=\scriptsize]
+    % LTE uplink: contiguous (localized) blocks per user, DM-RS in symbols 3 and 10
+    \def\dx{0.22}
+    \def\dy{0.16}
+    \tikzset{ua/.style={fill=blue!40}, ub/.style={fill=orange!60}, uc/.style={fill=green!45}}
+    % users: subcarrier ranges (in units of RBs: 1 RB = 2 rows here)
+    \foreach \u/\lo/\hi in {a/0/4, b/4/10, c/12/16} {
+        \fill[u\u] (0,{\lo*\dy}) rectangle ({14*\dx},{\hi*\dy});
+        \foreach \l in {3,10} {
+            \fill[black!55] ({\l*\dx},{\lo*\dy}) rectangle ({(\l+1)*\dx},{\hi*\dy});
+        }
+    }
+    \foreach \l in {0,...,14} { \draw[white] ({\l*\dx},0) -- ({\l*\dx},{16*\dy}); }
+    \draw[thick] (0,0) rectangle ({14*\dx},{16*\dy});
+    \draw[->, thick] (0,0) -- ({14*\dx+0.4},0) node[below] {$t$};
+    \draw[->, thick] (0,0) -- (0,{16*\dy+0.3}) node[left] {$f$};
+    \draw[<->] (0,-0.2) -- ({14*\dx},-0.2) node[midway, below] {1 subframe};
+    \foreach \u/\l/\y in {a/user A/0.3, b/user B/1.1, c/user C/2.25} {
+        \node[anchor=west] at ({14*\dx+0.1},\y) {\l};
+    }
+    \fill[black!55] ({14*\dx+0.15},-0.5) rectangle ++(0.2,0.15);
+    \node[anchor=west] at ({14*\dx+0.35},-0.43) {\acrshort{acro:dmrs}};
+\end{tikzpicture}

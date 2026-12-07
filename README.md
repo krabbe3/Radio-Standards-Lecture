@@ -35,7 +35,8 @@ radio-standards/
 ├── scripts/            # Python demonstration scripts
 │   ├── section-1/      # Preliminaries (Fourier, beamforming)
 │   ├── section-2/      # Evolution of cellular standards (reuse, modulation)
-│   └── section-3/      # OFDM figures
+│   ├── section-3/      # OFDM figures
+│   └── section-4/      # 4G figures and MIMO demo
 ```
 
 ## Prerequisites
@@ -105,3 +106,7 @@ The `scripts/` directory contains interactive Python demonstrations, grouped by 
 
 - `ofdm_figures.py` - Generates the OFDM figures for the slides: multipath channel, ISI on short and long symbols, frequency interpretation, multicarrier split, subcarrier spectra, OFDM PSD, the analog/digital view (IFFT samples on the continuous symbol, DAC spectrum), subcarrier zero crossings, CP-based synchronization, and the time-domain power of OFDM vs. DFT-spread OFDM
 
+### `scripts/section-4/` (4G and 4G+)
+
+- `lte_figures.py` - Generates the 4G figures for the slides: PAPR CCDF of OFDMA vs. SC-FDMA, frequency-selective scheduling of two users, diversity (CDF of the combined channel gain), ergodic MIMO capacity vs. SNR, and the elevation pattern of a sector-antenna column with downtilt
+- `mimo-capacity.py` - Interactive MIMO capacity demo: eigenvalues of H H^H and ergodic capacity with adjustable number of antennas, SNR, antenna correlation, and line-of-sight K-factor

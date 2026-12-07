@@ -1,0 +1,33 @@
+\begin{tikzpicture}[>=latex, font=\scriptsize]
+    % Left: top view of a three-sector site. Right: side view with electrical downtilt.
+    \begin{scope}
+        \foreach \a/\c/\n in {90/blue/1, 210/orange/2, 330/green!60!black/3} {
+            \begin{scope}[rotate=\a]
+                \draw[fill=\c!25, draw=\c] (0,0) .. controls (0.9,0.75) and (1.8,0.55) .. (1.8,0)
+                    .. controls (1.8,-0.55) and (0.9,-0.75) .. (0,0);
+                \node at (1.25,0) {\n};
+            \end{scope}
+        }
+        \fill (0,0) circle (0.07);
+        \foreach \a in {90,210,330} { \draw[dashed, gray] (0,0) -- (\a+60:1.7); }
+        \draw[<->, gray] (90-32.5:0.75) arc (90-32.5:90+32.5:0.75);
+        \node[gray, font=\tiny] at (90:0.55) {$65^\circ$};
+        \node at (0,-1.95) {top view: 3 sectors $=$ 3 cells};
+    \end{scope}
+    \begin{scope}[xshift=2.9cm, yshift=-1.4cm]
+        % ground and mast
+        \draw[thick] (-0.3,0) -- (4.2,0);
+        \draw[thick] (0,0) -- (0,2.4);
+        \draw[fill=gray!40] (0.03,2.0) rectangle (0.15,2.6);
+        % horizon and main beam with downtilt
+        \draw[dashed, gray] (0.15,2.3) -- (4.0,2.3);
+        \fill[blue!20, opacity=0.8] (0.15,2.3) -- (4.0,1.45) -- (4.0,0.55) -- cycle;
+        \draw[blue, thick, ->] (0.15,2.3) -- (4.0,1.0);
+        \draw (1.3,2.3) arc (0:-18.6:1.15);
+        \node[anchor=west] at (1.35,2.05) {tilt};
+        % terminal
+        \draw[fill=gray!60] (3.0,0) rectangle (3.12,0.22);
+        \node at (2.0,-0.3) {side view: vertical beam, electrical downtilt};
+        \node[anchor=west, font=\tiny, align=left] at (0.25,2.75) {panel antenna\\(vertical column)};
+    \end{scope}
+\end{tikzpicture}

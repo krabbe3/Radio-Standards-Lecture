@@ -1,0 +1,39 @@
+\begin{tikzpicture}[>=latex, font=\scriptsize]
+    % SISO, SIMO, MISO and MIMO: transmitter and receiver with 1 or 2 antennas
+    \tikzset{
+        ant/.pic={
+            \draw[thick] (0,0) -- (0,0.3);
+            \draw[thick, fill=white] (-0.12,0.5) -- (0.12,0.5) -- (0,0.3) -- cycle;
+        },
+        dev/.style={draw, rounded corners=1pt, fill=gray!20, minimum width=0.55cm, minimum height=0.9cm},
+    }
+    \foreach \name/\nt/\nr [count=\p from 0] in {SISO/1/1, SIMO/1/2, MISO/2/1, MIMO/2/2} {
+        \begin{scope}[xshift={\p*3.0cm}]
+            \node[dev] (tx) at (0,0) {Tx};
+            \node[dev] (rx) at (2.0,0) {Rx};
+            \node[font=\footnotesize\bfseries] at (1.0,1.45) {\name};
+            % antenna positions
+            \ifnum\nt=1
+                \pic at (0.38,0.1) {ant};
+            \else
+                \pic at (0.38,0.35) {ant};
+                \pic at (0.38,-0.45) {ant};
+            \fi
+            \ifnum\nr=1
+                \pic at (1.62,0.1) {ant};
+            \else
+                \pic at (1.62,0.35) {ant};
+                \pic at (1.62,-0.45) {ant};
+            \fi
+            % links between all antenna pairs
+            \foreach \yt in {1,...,\nt} {
+                \foreach \yr in {1,...,\nr} {
+                    \pgfmathsetmacro{\ya}{\nt==1 ? 0.55 : (\yt==1 ? 0.8 : 0.0)}
+                    \pgfmathsetmacro{\yb}{\nr==1 ? 0.55 : (\yr==1 ? 0.8 : 0.0)}
+                    \draw[->, teal!70!black] (0.55,\ya) -- (1.45,\yb);
+                }
+            }
+            \node[font=\tiny] at (1.0,-0.85) {$N_t = \nt$, $N_r = \nr$};
+        \end{scope}
+    }
+\end{tikzpicture}
