@@ -16,7 +16,7 @@
         \item \Gls{acro:los} connects the two antennas directly
         \item \Gls{acro:los} is the strongest and shortest path
         \item Reflections arrive later, attenuated and possibly inverted
-        \item Delay spread $\tau_\mathrm{max} \approx \qty{58}{\micro\second}$
+        \item Maximum excess delay $\tau_\mathrm{max} = \tau_\mathrm{MPC,3} - \tau_\mathrm{LOS} \approx \qty{58}{\micro\second}$
       \end{itemize}
     \end{column}
     \begin{column}{0.50\textwidth}
@@ -394,12 +394,12 @@
       \[
         x(t) = \sum_{k} s_{k}\, \ee^{\jj 2\pi k \Delta_f t}, \quad \Delta_f = \frac{1}{T_\mathrm{s}}
       \]
-      $N$ samples per symbol, $\Delta_t = T_\mathrm{s}/N$:
+      $K$ samples per symbol, $\Delta_t = T_\mathrm{s}/K$:
       \[
-        x[n] = x(n\Delta_t) = \sum_{k=0}^{N-1} s_{k}\, \ee^{\jj 2\pi \frac{k n}{N}}
+        x[n] = x(n\Delta_t) = \sum_{k=0}^{K-1} s_{k}\, \ee^{\jj 2\pi \frac{k n}{K}}
       \]
       \begin{itemize}
-        \item Transmitter: $N$-point \gls{acro:idft} (\cref{1:dft-1}) $\rightarrow$ \gls{acro:ifft}
+        \item Transmitter: $K$-point \gls{acro:idft} (\cref{1:dft-1}) $\rightarrow$ \gls{acro:ifft}
         \item Receiver: \gls{acro:mf} bank sampled at $m T_\mathrm{s}$ $\rightarrow$ \gls{acro:fft}
       \end{itemize}
     \end{column}
@@ -441,11 +441,9 @@
     \end{column}
     \begin{column}{0.42\textwidth}
       \begin{itemize}
-        \item Spectrum of $x[n]$ repeats with $f_\mathrm{s} = N \Delta_f$ (\cref{1:fourier-4})
-        \item Low-pass after the \gls{acro:dac} keeps $|f| < f_\mathrm{s}/2$
-        \item Upper half of the \gls{acro:ifft} inputs: negative frequencies
-        \item Real filters need a transition band $\rightarrow$ $N > K$, unused subcarriers are zero
-        \item The receiver is symmetric
+        \item Spectrum of $x[n]$ repeats with $f_\mathrm{s} = K \Delta_f$ (\cref{1:fourier-4})
+        \item Introduce $N - K$ unused subcarriers (zero amplitude), with $N$ total number of subcarriers
+        \item Agrees with IFFT block with a subset of inputs set to zero on Tx side
       \end{itemize}
       \begin{block}{Example: \gls{acro:dab}~\cite{etsi-en300401}}
         $N = 2048$, $K = 1536$
@@ -470,7 +468,7 @@
       \vspace{0.4em}
       Two Practical Limitations
       \begin{enumerate}
-        \item The crest factor grows with $K$
+        \item The PAPR grows with $K$
         \item Sensitivity to Doppler and frequency synchronization errors grows with long $T_\mathrm{s}$
       \end{enumerate}
     \end{column}
@@ -482,16 +480,20 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Limits to Reducing ISI: Crest Factor}
+\begin{frame}{Limits to Reducing ISI: PAPR}
   \slidelabel{3:papr}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.52\textwidth}
       Definition
       \begin{itemize}
-        \item Crest factor, here as \gls{acro:papr}:
+        \item \gls{acro:papr}:
           \[
             \mathrm{PAPR} = \frac{\max\left[|x(t)|^2\right]}{\expect\left[|x(t)|^2\right]}
           \]
+        \item Alternatively described as crest factor
+        \[
+            k = \sqrt{PAPR}
+        \]
         \item Worst case for \gls{acro:ofdm}: $\mathrm{PAPR} = K$, the number of modulated subcarriers
       \end{itemize}
       \vspace{0.4em}
@@ -603,7 +605,7 @@
         \item Receiver discards the guard intervals before decoding
       \end{enumerate}
       \begin{alertblock}{Problem}
-        No \gls{acro:isi}, but the linear convolution with the channel destroys the orthogonality in frequency $\rightarrow$ \gls{acro:ici}.
+        No \gls{acro:isi}, but the linear convolution with the channel destroys the orthogonality in frequency (spectral broadening of MPCs) $\rightarrow$ \gls{acro:ici}.
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -640,16 +642,12 @@
       \input{images/section-3/ofdm-cp-rx}
     \end{column}
     \begin{column}{0.48\textwidth}
-      The receiver discards the guard interval before decoding
-      \begin{itemize}
-        \item $\Delta$: guard interval length
-        \item $\tau_\mathrm{max}$: length of the impulse response
-      \end{itemize}
-      \vspace{0.4em}
-      Effects
+      The receiver discards the guard interval before decoding\\
+      \vspace{0.8em}
+      Effects: Two different perspectives
       \begin{enumerate}
-        \item No \gls{acro:isi}
-        \item The channel performs a cyclic convolution on each remaining symbol (\cref{1:dft-2})
+        \item MP responses are trimmed down to same duration as LOS response $\rightarrow$ No spectral broadening
+        \item The prefix imitates a cyclic convolution after its removal, aligning it with LTI system behavior in discrete domain (\cref{1:dft-2})
       \end{enumerate}
     \end{column}
   \end{columns}
